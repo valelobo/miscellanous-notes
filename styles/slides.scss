@@ -1,0 +1,102 @@
+/*-- scss:defaults --*/
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, monospace;
+$presentation-font-size-root: 30px;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-heading-font-weight: 700;
+$presentation-heading-letter-spacing: -0.02em;
+$presentation-h2-font-size: 1.55em;
+$presentation-h3-font-size: 1.3em;
+
+$body-bg: #ffffff;
+$body-color: #1b2333;
+$link-color: #5b3fa0;
+$presentation-heading-color: #142d50;
+$code-color: #5b3fa0;
+
+/*-- scss:rules --*/
+// Subsection slides ("### 1.1.1 …"): the slide title.
+.reveal .slides section.slide.level3 > h3 {
+  margin-bottom: 0.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 3px solid #ebe4f7;
+}
+
+// Section slides ("## 1.1 …"): a divider with a short intro.
+.reveal .slides section.title-slide.level2 {
+  text-align: left;
+}
+
+.reveal .slides section.title-slide.level2 > h2 {
+  font-size: 1.9em;
+  margin-bottom: 0.7em;
+  padding-left: 0.5em;
+  border-left: 10px solid #5b3fa0;
+}
+
+.reveal .slides section.title-slide.level2 > p {
+  font-size: 0.95em;
+}
+
+.reveal .columns {
+  gap: 1.5em;
+}
+
+.reveal .callout {
+  font-size: 0.78em;
+}
+
+.reveal table {
+  font-size: 0.8em;
+}
+
+// Iframes holding animations: no border, sit flush with the slide.
+.reveal iframe {
+  border: 0;
+  display: block;
+}
+
+// Opt-in for denser slides: ::: {.column .smaller-text}
+.reveal .smaller-text {
+  font-size: 0.82em;
+}
+
+// Incremental lists: the item just revealed is highlighted (colour + soft
+// band); earlier items return to the normal text colour.
+.reveal .slides li.fragment {
+  transition: opacity 0.35s ease, color 0.35s ease, background-color 0.35s ease;
+  border-radius: 6px;
+}
+
+.reveal .slides li.fragment.current-fragment {
+  color: #5b3fa0;
+  background: linear-gradient(90deg, rgba(91, 63, 160, 0.12), rgba(91, 63, 160, 0) 85%);
+}
+
+.reveal .slides li.fragment.current-fragment::marker {
+  color: #5b3fa0;
+  font-weight: 700;
+}
+
+// Inline emphasis, like Beamer's \alert: [texto]{.alert}
+.reveal .alert {
+  color: #c62828;
+  font-weight: 600;
+}
+
+// For dense tables (e.g. the marketing plan): ::: {.smallest-text}
+.reveal .smallest-text {
+  font-size: 0.66em;
+}
+
+// Tables revealed row by row (::: {.incremental-rows}): same highlight.
+.reveal .slides tr.fragment {
+  transition: opacity 0.35s ease, color 0.35s ease, background-color 0.35s ease;
+}
+
+.reveal .slides tr.fragment.current-fragment {
+  color: #5b3fa0;
+  background: rgba(91, 63, 160, 0.10);
+}

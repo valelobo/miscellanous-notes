@@ -1,0 +1,1164 @@
+---
+title: "Dinâmica Estrutural de 1 Grau de Liberdade"
+subtitle: "Oscilador simples: vibração livre e forçada, sem e com amortecimento"
+author: "Leon Lobo"
+# Conventions (same as the ML course):
+# - "## 1 Title" = part (section slide); "### 1.1 Title" = one slide;
+#   "### Title {.unlisted}" = extra slide in the current topic.
+# - Notation of the reference book (Soriano): u(t), u_o, v_o, ω_n, ω_a, ξ,
+#   r = ω/ω_n, u_est = f_o/k, A_d, φ.
+# - Figures and animations come from _scripts/dinamica_figures.py.
+# - No exercises: examples are done on the board.
+# (Keep notes here: an HTML comment in the body would become an empty slide.)
+---
+
+## Roteiro
+
+::: {.nonincremental}
+1. **Vibração livre não amortecida**
+2. **Vibração forçada (harmônica) não amortecida**
+3. **Vibração livre amortecida**
+4. **Vibração forçada amortecida**: harmônica, periódica e aperiódica
+:::
+
+O foco são as **deduções**; os exemplos ficam para o quadro.
+
+[Referência: H. L. Soriano, *Dinâmica das Estruturas* (Elsevier), caps. 2 e 3.]{style="color:#5c6577;font-size:0.6em"}
+
+## 1 Vibração livre não amortecida
+
+O **oscilador simples** (sistema massa-mola) é a estrutura modelada com **um grau de liberdade**. Sem amortecimento, ele é um sistema **conservativo**.
+
+### 1.1 O oscilador simples
+
+![](figures/modelos.svg){fig-alt="Oscilador simples: parede, mola k e massa m sobre roletes sob força f(t); à direita, o mesmo com um amortecedor c." width="88%" fig-align="center" .nostretch}
+
+- Massa $m$, mola de rigidez $k$ (sem massa), deslocamento $u(t)$ e força $f(t)$.
+- À direita, o modelo **amortecido** (partes 3 e 4), com o amortecedor viscoso $c$.
+
+### 1.2 Equação de movimento
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**Equilíbrio estático** sob o peso (configuração neutra):
+
+$$
+mg = k\,u_{est} \;\rightarrow\; u_{est} = \frac{mg}{k}
+$$
+
+**Equilíbrio dinâmico** (d'Alembert: força de inércia $m\ddot u$ contra a aceleração):
+
+$$
+m\ddot u(t) + k\big(u_{est} + u(t)\big) = mg + f(t)
+$$
+:::
+
+::: {.column width="50%"}
+Como $k\,u_{est} = mg$, o peso **sai** da equação:
+
+$$
+\boxed{m\ddot u(t) + k\,u(t) = f(t)}
+$$
+
+- EDO linear de 2ª ordem, não homogênea.
+- $u(t)$: **deslocamento dinâmico**, medido da configuração neutra.
+- Solução = **particular** + **complementar** (da homogênea).
+:::
+
+::::
+
+::: aside
+Soriano, §2-1.
+:::
+
+### 1.3 Vibração livre
+
+::: {.smaller-text}
+Sem força externa ($f = 0$):
+
+$$
+m\ddot u + k u = 0 \;\rightarrow\; \ddot u + \omega_n^2 u = 0,
+\qquad \boxed{\omega_n = \sqrt{k/m}}
+$$
+
+- Soluções $\cos(\omega_n t)$ e $\sin(\omega_n t)$; a solução geral é $u(t) = a_1\cos(\omega_n t) + a_2\sin(\omega_n t)$.
+- Condições iniciais $u(0) = u_o$ e $\dot u(0) = v_o$ dão $a_1 = u_o$ e $a_2 = v_o/\omega_n$:
+
+$$
+\boxed{u(t) = u_o\cos(\omega_n t) + \frac{v_o}{\omega_n}\sin(\omega_n t)}
+$$
+
+- **Período natural** $T_n = \dfrac{2\pi}{\omega_n} = 2\pi\sqrt{m/k}$ e **frequência cíclica natural** $f_n = \dfrac{1}{T_n} = \dfrac{1}{2\pi}\sqrt{k/m}$.
+:::
+
+::: aside
+Soriano, §2-2.
+:::
+
+### Amplitude e ângulo de fase {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="44%" .smaller-text}
+Com $a_1 = a\cos\phi$ e $a_2 = a\sin\phi$:
+
+$$
+u(t) = a\cos\phi\cos(\omega_n t) + a\sin\phi\sin(\omega_n t)
+$$
+
+$$
+\boxed{u(t) = a\cos(\omega_n t - \phi)}
+$$
+
+Comparando com a solução anterior, $u_o = a\cos\phi$ e $v_o/\omega_n = a\sin\phi$:
+
+$$
+a = \sqrt{u_o^2 + \left(\frac{v_o}{\omega_n}\right)^2},
+\qquad
+\phi = \operatorname{arctg}\frac{v_o}{u_o\,\omega_n}
+$$
+
+**Movimento harmônico simples**: amplitude $a$ e ângulo de fase $\phi$, ambos fixados pelas condições iniciais.
+:::
+
+::: {.column width="56%"}
+![](figures/livre-nao-amortecida.svg){fig-alt="Resposta livre não amortecida: cossenoide de amplitude a, partindo de u_o com inclinação v_o, atraso φ/ω_n e período T_n."}
+:::
+
+::::
+
+### O vetor girante {.unlisted}
+
+```{=html}
+<iframe src="animations/fasor.html" title="Vetor girante e movimento harmônico simples"
+        width="100%" height="590" loading="lazy" allowfullscreen></iframe>
+```
+
+### Velocidade, aceleração e energia {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="52%" .smaller-text}
+Derivando $u(t) = a\cos(\omega_n t - \phi)$:
+
+$$
+\dot u = a\omega_n\cos\!\left(\omega_n t - \phi + \tfrac{\pi}{2}\right)
+$$
+
+$$
+\ddot u = a\omega_n^2\cos(\omega_n t - \phi + \pi)
+$$
+
+- Velocidade e aceleração **adiantadas** de $\pi/2$ e $\pi$.
+- $\ddot u = -\omega_n^2 u$: a força elástica é $k u = -m\ddot u$.
+- **Energia** (sem dissipação): $E = \tfrac12 m\dot u^2 + \tfrac12 k u^2 = \text{const.}$
+- Logo $\tfrac12 m\dot u_{máx}^2 = \tfrac12 k u_{máx}^2$ e, com $\dot u_{máx} = \omega_n u_{máx}$, recupera-se $\omega_n = \sqrt{k/m}$.
+:::
+
+::: {.column width="48%"}
+![](figures/derivadas.svg){fig-alt="u/a, u̇/(aω_n) e ü/(aω_n²) normalizados ao longo de um ciclo, com u_o diferente de zero e v_o nulo."}
+:::
+
+::::
+
+### Grau de liberdade de rotação {.unlisted}
+
+Mola de torção $k_t$, momento de inércia de massa $I_o$ em relação ao eixo de rotação:
+
+$$
+I_o\ddot\theta + k_t\theta = 0,
+\qquad
+\omega_n = \sqrt{k_t/I_o}
+$$
+
+$$
+\theta(t) = \theta_o\cos(\omega_n t) + \frac{\dot\theta_o}{\omega_n}\sin(\omega_n t) = a\cos(\omega_n t - \phi)
+$$
+
+$$
+a = \sqrt{\theta_o^2 + (\dot\theta_o/\omega_n)^2},
+\qquad
+\phi = \operatorname{arctg}\frac{\dot\theta_o}{\theta_o\,\omega_n}
+$$
+
+Mesma solução, trocando $m \to I_o$, $k \to k_t$, $u \to \theta$.
+
+### 1.4 Oscilador simples equivalente
+
+- Estruturas reais têm massa e rigidez **distribuídas**; o oscilador equivalente concentra-as em $k_{eq}$ e $m_{eq}$.
+- Útil em análise preliminar e para estimar a **primeira** frequência natural.
+- **Rigidez**: força (momento) que causa deslocamento (rotação) **unitário** na direção do grau de liberdade:
+
+$$
+k_{eq} = \frac{f}{u}, \qquad k_{t,eq} = \frac{t}{\theta}
+$$
+
+- **Massa**: pelo **método de Rayleigh**, igualando energias com uma forma deformada suposta. É aqui que entra a aproximação.
+
+::: aside
+Soriano, §2-4.
+:::
+
+### Viga em balanço (Rayleigh) {.unlisted}
+
+:::: {.columns .smaller-text}
+
+::: {.column width="50%"}
+Força $f$ na ponta, massa por comprimento $m' = \rho A$:
+
+$$
+u(x) = \frac{f}{6EI}(3\ell x^2 - x^3),
+\qquad
+u|_{x=\ell} = \frac{f\ell^3}{3EI}
+$$
+
+$$
+\Rightarrow\; k_{eq} = \frac{3EI}{\ell^3},
+\qquad
+u(x) = \frac{u|_{x=\ell}}{2\ell^3}(3\ell x^2 - x^3)
+$$
+
+Supondo a velocidade com a **mesma forma**: $\dot u(x) = \dfrac{\dot u|_{x=\ell}}{2\ell^3}(3\ell x^2 - x^3)$.
+:::
+
+::: {.column width="50%"}
+Energia cinética da viga:
+
+$$
+E_c = \frac12\int_0^\ell m'\dot u^2\,dx = \frac{33\,m'\ell}{280}\,\dot u^2|_{x=\ell}
+$$
+
+Igualando a $\tfrac12 m_{eq}\dot u^2|_{x=\ell}$:
+
+$$
+m_{eq} = \frac{33}{140}m'\ell,
+\qquad
+\omega_n = \sqrt{\frac{k_{eq}}{m_{eq}}} = 3{,}5675\sqrt{\frac{EI}{m'\ell^4}}
+$$
+
+Só 1,46% acima do valor exato da teoria de vigas (3,5160).
+:::
+
+::::
+
+### Outras vigas {.unlisted}
+
+::: {.smaller-text}
+Biapoiada, força no meio do vão: $u = \dfrac{fx}{48EI}(3\ell^2 - 4x^2)$ para $0 \le x \le \ell/2$, logo $k_{eq} = \dfrac{48EI}{\ell^3}$. Por simetria, $E_c = 2\cdot\tfrac12\int_0^{\ell/2} m'\dot u^2\,dx = \tfrac{17}{70}m'\ell\,\dot u^2|_{\ell/2}$, de onde $m_{eq} = \tfrac{17}{35}m'\ell$.
+
+Conhecida a frequência exata $\omega_n = a\sqrt{EI/(m'\ell^4)}$, a massa sai de $m_{eq} = k_{eq}/\omega_n^2$:
+
+| Viga (ponto de referência) | $k_{eq}$ | $m_{eq}$ | $a$ (exato) |
+|---|---|---|---|
+| balanço (ponta) | $3EI/\ell^3$ | $33m'\ell/140$ | 3,5160 |
+| biapoiada (meio do vão) | $48EI/\ell^3$ | $17m'\ell/35$ | $\pi^2$ |
+| engastada-apoiada (meio do vão) | $768EI/(7\ell^3)$ | $0{,}46152\,m'\ell$ | 15,418 |
+| biengastada (meio do vão) | $192EI/\ell^3$ | $0{,}38358\,m'\ell$ | 22,373 |
+:::
+
+::: {.notes}
+Na Tabela 2-4.2 do livro, a linha da biengastada traz 0,46152 m'ℓ; a Eq. 2-4.20 dá 0,38358 m'ℓ (usado aqui).
+:::
+
+### Massas concentradas (Rayleigh) {.unlisted}
+
+Viga (de massa desprezada) com massas $m_1, \dots, m_I$; $u_i$ = deflexão estática sob os pesos.
+
+- Energia potencial elástica máxima: $\;E_{pe,máx} = \dfrac{g}{2}\sum_{i=1}^{I} m_i u_i$
+- Energia cinética máxima, com movimentos harmônicos sincronizados $\dot u_i = \omega_n u_i$: $\;E_{c,máx} = \dfrac{\omega_n^2}{2}\sum_{i=1}^{I} m_i u_i^2$
+- Igualando:
+
+$$
+\boxed{\omega_n = \sqrt{\frac{g\sum_i m_i u_i}{\sum_i m_i u_i^2}}}
+\qquad\text{(uma massa: } \omega_n = \sqrt{g/\delta_{est}}\text{)}
+$$
+
+### 1.5 Associações de molas
+
+:::: {.columns .smaller-text}
+
+::: {.column width="50%"}
+**Paralelo** (mesmo deslocamento): $\;k_{eq} = \sum_i k_i$
+
+**Série** (deslocamentos se somam, mesma força):
+
+$$
+\frac{f}{k_{eq}} = \sum_i \frac{f}{k_i}
+\;\rightarrow\;
+k_{eq} = \frac{1}{\sum_i 1/k_i}
+$$
+
+**Inclinadas** ($2k_1$ a $\pm\alpha$ e $k_2$ vertical). Para pequenos deslocamentos, $u_1 = u_2\cos\alpha$; igualando energias:
+
+$$
+2\cdot\tfrac12 k_1u_1^2 + \tfrac12 k_2u_2^2 = \tfrac12 k_{eq}u_2^2
+\;\rightarrow\;
+k_{eq} = 2k_1\cos^2\alpha + k_2
+$$
+:::
+
+::: {.column width="50%"}
+**Barra rígida** com molas $k_i$ a distâncias $\ell_i$ do pino, pequenas rotações $\theta = u_i/\ell_i$:
+
+- Mola de translação na ponta: $\;k_{eq} = \sum_i k_i(\ell_i/\ell)^2$
+- Mola de torção no pino: $\;k_{t,eq} = \sum_i k_i\ell_i^2$
+- Com o peso ($mg\,\ell/2\,\sin\theta \approx mg\,\ell\theta/2$):
+
+$$
+\frac{m\ell^2}{3}\ddot\theta + \Big(k_{t,eq} + \frac{mg\ell}{2}\Big)\theta = 0
+$$
+
+$$
+\omega_n = \sqrt{\frac{k_{t,eq} + mg\ell/2}{m\ell^2/3}}
+$$
+:::
+
+::::
+
+::: {.notes}
+Molas inclinadas: o livro imprime 2k₁/cos²α (Ex. 2-5.2 e 2-5.3). Com u₁ = u₂ cos α (projeção do deslocamento vertical no eixo da mola), a energia dá 2k₁cos²α. Conferir antes da aula.
+:::
+
+::: aside
+Soriano, §2-5.
+:::
+
+## 2 Vibração forçada harmônica não amortecida
+
+Força $f(t) = f_o\cos(\omega t)$, com **frequência forçante** $\omega$. Forças harmônicas são frequentes (rotores desbalanceados) e são a base das forças periódicas e aperiódicas (Fourier).
+
+### 2.1 Massa excêntrica
+
+- Massa $m'$ a uma excentricidade $r_e$, girando com velocidade angular constante $\omega$.
+- Aceleração normal $a_n = \omega^2 r_e$; a força de inércia centrífuga é $m'\omega^2 r_e$.
+- Sua projeção na direção do grau de liberdade $u$:
+
+$$
+f(t) = (m'\omega^2 r_e)\cos(\omega t) = f_o\cos(\omega t)
+$$
+
+$$
+\boxed{m\ddot u(t) + k\,u(t) = f_o\cos(\omega t)}
+$$
+
+- A força transmitida ao apoio é a força elástica $k\,u(t)$.
+
+::: aside
+Soriano, §2-3. No livro, a excentricidade é $r$; aqui $r_e$, para não confundir com a razão de frequências.
+:::
+
+### 2.2 Solução particular
+
+Tentativa $u_p(t) = a_p\cos(\omega t)$:
+
+$$
+-m a_p\omega^2\cos(\omega t) + k a_p\cos(\omega t) = f_o\cos(\omega t)
+\;\rightarrow\;
+a_p(k - m\omega^2) = f_o
+$$
+
+$$
+a_p = \frac{f_o}{k - m\omega^2} = \frac{f_o}{k}\,\frac{1}{1 - (\omega/\omega_n)^2}
+$$
+
+- **Deslocamento pseudoestático** $\;u_{est} = f_o/k\;$ e **razão de frequências** $\;r = \omega/\omega_n$:
+
+$$
+\boxed{u_p(t) = \frac{u_{est}}{1 - r^2}\cos(\omega t)},\qquad r \neq 1
+$$
+
+### Solução completa {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="42%" .smaller-text}
+Complementar + particular:
+
+$$
+\begin{aligned}
+u(t) = {} & a_1\cos(\omega_n t) + a_2\sin(\omega_n t) \\
+& + \frac{u_{est}}{1 - r^2}\cos(\omega t)
+\end{aligned}
+$$
+
+Com $u(0) = u_o$, $\dot u(0) = v_o$:
+
+$$
+a_1 = u_o - \frac{u_{est}}{1 - r^2},
+\qquad
+a_2 = \frac{v_o}{\omega_n}
+$$
+
+- Duas frequências: $\omega_n$ (livre) e $\omega$ (forçada).
+- Sem amortecimento, a parcela livre **não desaparece**.
+:::
+
+::: {.column width="58%"}
+![](figures/composicao-nao-amortecida.svg){fig-alt="Soluções particular, complementar e completa para r = 0,45 com condições iniciais nulas."}
+:::
+
+::::
+
+### 2.3 Fator de amplificação dinâmica
+
+:::: {.columns}
+
+::: {.column width="46%"}
+$$
+\boxed{A_d = \frac{a_p}{u_{est}} = \frac{1}{|1 - r^2|}}
+$$
+
+- $r \to 0$: $A_d \to 1$ (carga **lenta**, quase estática).
+- $r \to 1$: $A_d \to \infty$, a **ressonância**: $\omega = \omega_n$ é a **frequência ressonante**.
+- $r = \sqrt2$: $A_d = 1$; para $r > \sqrt2$, $A_d < 1$.
+- Para $r > 1$, a resposta tem sinal **oposto** ao da força.
+:::
+
+::: {.column width="54%"}
+![](figures/amplificacao-nao-amortecida.svg){fig-alt="Fator de amplificação dinâmica 1/|1 − r²| versus r: 1 em r = 0, infinito em r = 1, 1 em r = √2."}
+:::
+
+::::
+
+### Ressonância ($r = 1$) {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="44%" .smaller-text}
+Com $\omega = \omega_n$, $\cos(\omega_n t)$ já resolve a homogênea: tenta-se
+
+$$
+u_p(t) = C\,t\sin(\omega_n t)
+$$
+
+$$
+\ddot u_p = 2C\omega_n\cos(\omega_n t) - C\omega_n^2 t\sin(\omega_n t)
+$$
+
+Substituindo em $m\ddot u + k u = f_o\cos(\omega_n t)$:
+
+$$
+2mC\omega_n = f_o \;\rightarrow\; C = \frac{f_o}{2m\omega_n} = \frac{u_{est}\,\omega_n}{2}
+$$
+
+$$
+u_p(t) = \frac{u_{est}}{2}\,\omega_n t\,\sin(\omega_n t)
+$$
+
+A amplitude cresce **linearmente** com o tempo.
+:::
+
+::: {.column width="56%"}
+![](figures/ressonancia-nao-amortecida.svg){fig-alt="Resposta ressonante não amortecida: oscilação com envoltória que cresce linearmente com o tempo."}
+:::
+
+::::
+
+::: aside
+Dedução complementar ao livro, que trata a ressonância como o caso em que a solução particular não existe.
+:::
+
+### 2.4 Batimento
+
+Condições iniciais nulas ($u_o = v_o = 0$):
+
+$$
+u(t) = \frac{u_{est}}{1 - r^2}\big(\cos(\omega t) - \cos(\omega_n t)\big)
+= \frac{2u_{est}}{1 - r^2}\,\sin\!\Big(\frac{\omega_n - \omega}{2}t\Big)\sin\!\Big(\frac{\omega_n + \omega}{2}t\Big)
+$$
+
+![](figures/batimento.svg){fig-alt="Batimento: oscilação rápida modulada por uma envoltória senoidal lenta." width="54%" fig-align="center" .nostretch}
+
+- Com $\omega \approx \omega_n$: oscilação rápida ($\tfrac{\omega_n + \omega}{2}$) com envoltória lenta ($\tfrac{\omega_n - \omega}{2}$). É o **fenômeno de batimento**.
+
+## 3 Vibração livre amortecida
+
+Toda estrutura **dissipa energia**: a vibração livre decai e os picos forçados são limitados. É o **amortecimento**.
+
+### 3.1 Amortecimento
+
+- **Causas internas**: histerese do material, atrito nas ligações e nos apoios.
+- **Causas externas**: componentes não estruturais, o fluido ao redor (ar, água) e dispositivos dissipadores.
+- Idealização como uma **força de amortecimento** que se opõe ao movimento:
+  - **Viscoso** (o mais usado): $\;f_a(t) = c\,\dot u(t)$, com $c$ em N·s/m.
+  - **Coulomb** (atrito seco): $\;f_a(t) = (\text{sinal de }\dot u)\,\mu N$.
+  - **Estrutural** (histerético): $\;f_a(t) = i\,\eta\,k\,u(t)$, adequado ao domínio da frequência.
+- O amortecimento não se calcula da geometria nem dos materiais: só se **mede** ou se **adota**.
+
+::: aside
+Soriano, §3-1.
+:::
+
+### 3.2 Equação de movimento
+
+![](figures/dcl.svg){fig-alt="Diagrama de corpo livre da massa: forças elástica k u, de amortecimento c u̇ e de inércia m ü opostas à força f(t)." width="52%" fig-align="center" .nostretch}
+
+Como no caso não amortecido, o peso se cancela com $k\,u_{est} = mg$:
+
+$$
+\boxed{m\ddot u(t) + c\,\dot u(t) + k\,u(t) = f(t)}
+\qquad
+\big(f_m + f_a + f_e = f\big)
+$$
+
+::: aside
+Soriano, §3-2.
+:::
+
+### 3.3 Equação característica
+
+Vibração livre, $\;m\ddot u + c\dot u + k u = 0$. Tentativa $u(t) = b\,e^{pt}$:
+
+$$
+(mp^2 + cp + k)\,b\,e^{pt} = 0 \;\rightarrow\; mp^2 + cp + k = 0
+$$
+
+$$
+p_{1,2} = -\frac{c}{2m} \pm \sqrt{\left(\frac{c}{2m}\right)^2 - \frac{k}{m}},
+\qquad
+u(t) = b_1e^{p_1t} + b_2e^{p_2t}
+$$
+
+- O **radicando** decide o tipo de movimento. Ele se anula em
+
+$$
+\boxed{c_{crit} = 2\sqrt{km} = 2m\omega_n}
+\qquad\text{e define-se}\qquad
+\boxed{\xi = \frac{c}{c_{crit}} = \frac{c}{2m\omega_n}}
+$$
+
+(**razão de amortecimento**, adimensional, em geral dada em %).
+
+::: aside
+Soriano, §3-3.
+:::
+
+### Três casos {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="40%" .smaller-text}
+- **Crítico** ($\xi = 1$): não oscila e volta mais depressa ao repouso.
+  $u(t) = e^{-\omega_n t}\big(u_o + (v_o + \omega_n u_o)t\big)$
+- **Supercrítico** ($\xi > 1$): não oscila e retorna mais lentamente.
+- **Subcrítico** ($\xi < 1$): oscila e decai. É o caso das **estruturas**: $\xi \approx 0{,}01$ a $0{,}1$.
+:::
+
+::: {.column width="60%"}
+![](figures/casos-amortecimento.svg){fig-alt="Movimentos livres superamortecido, criticamente amortecido e subamortecido, todos partindo de u_o com velocidade nula."}
+:::
+
+::::
+
+### 3.4 Oscilador subamortecido
+
+Para $\xi < 1$ as raízes são **complexas conjugadas**:
+
+$$
+p_{1,2} = -\xi\omega_n \pm i\,\omega_a,
+\qquad
+\boxed{\omega_a = \omega_n\sqrt{1 - \xi^2}}
+\quad\text{(frequência natural amortecida)}
+$$
+
+Com Euler, $e^{ix} = \cos x + i\sin x$, a solução real é
+
+$$
+u(t) = e^{-\xi\omega_n t}\big(a_1\cos(\omega_a t) + a_2\sin(\omega_a t)\big)
+$$
+
+$$
+\dot u(t) = -\xi\omega_n u(t) + e^{-\xi\omega_n t}\big(-a_1\omega_a\sin(\omega_a t) + a_2\omega_a\cos(\omega_a t)\big)
+$$
+
+Com $u(0) = u_o$ e $\dot u(0) = v_o$: $\;a_1 = u_o$, $\;a_2 = \dfrac{u_o\xi\omega_n + v_o}{\omega_a}$.
+
+### Resposta livre subamortecida {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="45%" .smaller-text}
+Em forma de amplitude e fase:
+
+$$
+\boxed{u(t) = a\,e^{-\xi\omega_n t}\cos(\omega_a t - \phi)}
+$$
+
+$$
+a = \sqrt{u_o^2 + \Big(\frac{u_o\xi\omega_n + v_o}{\omega_a}\Big)^2}
+$$
+
+$$
+\phi = \operatorname{arctg}\frac{u_o\xi\omega_n + v_o}{u_o\,\omega_a}
+$$
+
+**Período amortecido** (pseudoperíodo):
+
+$$
+T_a = \frac{2\pi}{\omega_a} = \frac{T_n}{\sqrt{1 - \xi^2}}
+$$
+
+Com $\xi = 0$, recai na solução da Parte 1.
+:::
+
+::: {.column width="55%"}
+![](figures/subamortecido.svg){fig-alt="Resposta livre subamortecida com envoltórias ± a e^(−ξω_n t) e o período amortecido T_a entre dois picos."}
+:::
+
+::::
+
+### Efeito de pequenos amortecimentos {.unlisted}
+
+![](figures/decaimento-xi.svg){fig-alt="Vibração livre com u_o não nulo e v_o nulo, para ξ = 0,01, 0,03 e 0,05, ao longo de 10 períodos." width="78%" fig-align="center" .nostretch}
+
+- Para $\xi \le 0{,}1$: $\omega_a \ge 0{,}995\,\omega_n$, então **$\omega_a \approx \omega_n$** na prática.
+- Mas o amortecimento **decide** quanto tempo a vibração dura.
+
+### 3.5 Decremento logarítmico
+
+:::: {.columns}
+
+::: {.column width="45%" .smaller-text}
+Razão entre dois picos separados por um ciclo ($t_2 = t_1 + T_a$). Os cossenos são iguais e se cancelam:
+
+$$
+\delta = \ln\frac{u_1}{u_2}
+= \ln\frac{e^{-\xi\omega_n t_1}}{e^{-\xi\omega_n (t_1 + T_a)}}
+= \xi\omega_n T_a
+$$
+
+$$
+\boxed{\delta = \frac{2\pi\xi}{\sqrt{1 - \xi^2}} \approx 2\pi\xi}
+$$
+
+Com $j$ ciclos (mais preciso para $\xi$ pequeno):
+
+$$
+\xi \approx \frac{1}{2\pi j}\ln\frac{u_1}{u_{1+j}}
+$$
+
+Vale também com **acelerações**.
+:::
+
+::: {.column width="55%"}
+![](figures/decremento.svg){fig-alt="Vibração livre com os picos u_1, u_2 e u_(1+j) marcados sobre a envoltória e o intervalo j T_a."}
+:::
+
+::::
+
+### Meia amplitude e valores usuais {.unlisted}
+
+::: {.smaller-text}
+**Meia amplitude.** Na envoltória $u^* = a\,e^{-\xi\omega_n t}$, conte os $N$ ciclos até a amplitude cair à metade:
+
+$$
+\frac{u_1^*}{u_2^*} = e^{\xi\omega_n N T_a} = 2
+\;\rightarrow\;
+\frac{2\pi\xi N}{\sqrt{1 - \xi^2}} = \ln 2
+\;\rightarrow\;
+\xi \approx \frac{\ln 2}{2\pi N} \approx \frac{0{,}11}{N}
+$$
+:::
+
+::: {.smallest-text}
+| Estrutura | $\xi$ |
+|---|---|
+| Edifícios até ~100 m (concreto / aço) | 0,020–0,030 / 0,015–0,025 |
+| Edifícios acima de 100 m (concreto / aço) | 0,010–0,020 / 0,007–0,013 |
+| Edifícios sob sismo | 0,02–0,10 (normas: 0,05) |
+| Passarelas (concreto / protendido / aço) | 0,008–0,020 / 0,005–0,017 / 0,002–0,004 |
+| Pontes > 20 m (concreto / protendido / aço-concreto) | 0,020 / 0,010 / 0,005 |
+| Chaminés (alvenaria / aço) | 0,07–0,10 / 0,015–0,04 |
+:::
+
+::: aside
+Soriano, §3-5.2 e Tabela 3-5.1.
+:::
+
+## 4 Vibração forçada amortecida
+
+Força **harmônica**, **periódica** (série de Fourier) e **aperiódica** (Duhamel e integração numérica).
+
+### 4.1 Força harmônica: solução particular
+
+$m\ddot u + c\dot u + k u = f_o\cos(\omega t)$. A resposta fica **atrasada** de $\phi$: $\;u_p(t) = a_p\cos(\omega t - \phi)$.
+
+Substituindo e expandindo $\cos(\omega t - \phi)$ e $\sin(\omega t - \phi)$, os coeficientes de $\cos(\omega t)$ e de $\sin(\omega t)$ dão:
+
+$$
+\begin{cases}
+a_p\big((k - m\omega^2)\cos\phi + c\omega\sin\phi\big) = f_o\\[1mm]
+a_p\big((k - m\omega^2)\sin\phi - c\omega\cos\phi\big) = 0
+\end{cases}
+$$
+
+$$
+\operatorname{tg}\phi = \frac{c\omega}{k - m\omega^2},
+\qquad
+a_p = \frac{f_o}{\sqrt{(k - m\omega^2)^2 + (c\omega)^2}}
+$$
+
+::: aside
+Soriano, §3-4.
+:::
+
+### Em função de $r$ e $\xi$ {.unlisted}
+
+Dividindo por $k$, com $c/k = 2\xi/\omega_n$, $r = \omega/\omega_n$ e $u_{est} = f_o/k$:
+
+$$
+\boxed{a_p = \frac{u_{est}}{\sqrt{(1 - r^2)^2 + (2r\xi)^2}}}
+\qquad
+\boxed{\phi = \operatorname{arctg}\frac{2r\xi}{1 - r^2}}
+$$
+
+**Solução completa** = complementar subamortecida + particular:
+
+$$
+u(t) = e^{-\xi\omega_n t}\big(a_1\cos(\omega_a t) + a_2\sin(\omega_a t)\big) + \frac{u_{est}}{\sqrt{(1 - r^2)^2 + (2r\xi)^2}}\cos(\omega t - \phi)
+$$
+
+$$
+a_1 = u_o - a_p\cos\phi,
+\qquad
+a_2 = \frac{1}{\omega_a}\big(v_o + a_1\xi\omega_n - a_p\,\omega\sin\phi\big)
+$$
+
+### Regime transiente e permanente {.unlisted}
+
+![](figures/composicao-amortecida.svg){fig-alt="Solução particular, complementar e completa com ξ = 0,08 e r = 0,6: a parcela complementar decai e a completa tende à particular." width="82%" fig-align="center" .nostretch}
+
+- A parcela **complementar** decai com $e^{-\xi\omega_n t}$: é o **regime transiente**.
+- A **particular** permanece, com a frequência da força e defasada de $\phi$: é o **regime permanente**, o que interessa na prática.
+
+### Resposta ressonante {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="42%" .smaller-text}
+Com $\omega = \omega_n$ ($r = 1$, $\phi = 90°$) e condições iniciais nulas:
+
+$$
+u(t) = \frac{f_o}{2\xi k}\Big(\sin(\omega_n t) - e^{-\xi\omega_n t}\frac{\sin(\omega_a t)}{\sqrt{1 - \xi^2}}\Big)
+$$
+
+- A amplitude cresce, mas é **limitada** a $\dfrac{u_{est}}{2\xi}$.
+- Com $\xi = 0{,}03$: $\approx 16{,}7\,u_{est}$.
+- Em respostas curtas, o amortecimento quase não importa: as curvas para diferentes $\xi$ quase coincidem nos primeiros ciclos.
+:::
+
+::: {.column width="58%"}
+![](figures/ressonancia-amortecida.svg){fig-alt="Resposta ressonante com ξ = 0,03: oscilação crescente com envoltória que tende a 1/(2ξ)."}
+:::
+
+::::
+
+### 4.2 Fator de amplificação dinâmica
+
+:::: {.columns}
+
+::: {.column width="40%" .smaller-text}
+$$
+\boxed{A_d = \frac{a_p}{u_{est}} = \frac{1}{\sqrt{(1 - r^2)^2 + (2r\xi)^2}}}
+$$
+
+Regime permanente: $u(t) = u_{est}\,A_d\cos(\omega t - \phi)$.
+
+**Máximo**: $\dfrac{dA_d}{dr} = 0$ dá
+
+$$
+r_{res} = \sqrt{1 - 2\xi^2},
+\qquad
+A_{d,máx} = \frac{1}{2\xi\sqrt{1 - \xi^2}} \approx \frac{1}{2\xi}
+$$
+
+(para $\xi < 1/\sqrt2$). Com $\xi < 0{,}1$, $r_{res} \approx 1$ com erro menor que 1%.
+:::
+
+::: {.column width="60%"}
+![](figures/amplificacao.svg){fig-alt="Fator de amplificação dinâmica versus r para ξ de 0 a 1: picos próximos de r = 1, mais baixos para ξ maior."}
+:::
+
+::::
+
+### Ângulo de fase e as três regiões {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="50%" .smaller-text}
+- **$r \ll 1$** (força lenta): $A_d \approx 1$, $\phi \approx 0$. A resposta é **controlada pela rigidez**.
+- **$r \approx 1$**: o efeito dinâmico é máximo, e $\phi = 90°$ para **qualquer** $\xi$. Ela é **controlada pelo amortecimento**.
+- **$r \gg 1$** (força rápida): $A_d \to 0$, $\phi \to 180°$. A resposta é **controlada pela massa**: grandes forças de inércia, pequenos deslocamentos.
+- Na prática, a frequência natural se mede variando $\omega$ e buscando $\phi = 90°$.
+:::
+
+::: {.column width="50%"}
+![](figures/fase.svg){fig-alt="Ângulo de fase versus r: todas as curvas passam por 90° em r = 1; ξ pequeno dá uma transição quase em degrau de 0° para 180°."}
+:::
+
+::::
+
+### Método da meia potência {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="46%" .smaller-text}
+Frequências $\omega_1 < \omega_n < \omega_2$ em que $a_p = a_{p,máx}/\sqrt2$, com $a_{p,máx} \approx \dfrac{f_o}{2k\xi}$:
+
+$$
+\frac{1}{\sqrt2}\frac{f_o}{2k\xi} = \frac{f_o}{k\sqrt{(1 - r_i^2)^2 + (2r_i\xi)^2}}
+$$
+
+$$
+r_i^4 - 2(1 - 2\xi^2)r_i^2 + (1 - 8\xi^2) = 0
+$$
+
+$$
+r_i^2 = 1 - 2\xi^2 \pm 2\xi\sqrt{1 + \xi^2} \approx 1 \pm 2\xi
+$$
+
+$$
+r_{1,2} \approx 1 \mp \xi
+\;\rightarrow\;
+\boxed{\xi \approx \frac{\omega_2 - \omega_1}{2\omega_n}}
+$$
+
+Não exige conhecer $k$ nem $u_{est}$.
+:::
+
+::: {.column width="54%"}
+![](figures/meia-potencia.svg){fig-alt="Amplitude em regime permanente versus frequência, com as frequências de meia potência ω_1 e ω_2 onde a amplitude vale a_p,máx/√2."}
+:::
+
+::::
+
+::: aside
+Soriano, §3-5.3.
+:::
+
+### Amortecimento viscoso equivalente {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="56%" .smaller-text}
+Energia dissipada num ciclo, $E_d = \int f_a\,du = \int f_a\,\dot u\,dt$, com $\dot u = -\omega a_p\sin(\omega t - \phi)$:
+
+$$
+E_{d,visc} = c\,\omega^2 a_p^2\int_0^{2\pi/\omega}\sin^2(\omega t)\,dt = \pi c\,\omega\,a_p^2
+$$
+
+Igualando energias por ciclo: $\;c_{eq} = \dfrac{E_d}{\pi\omega a_p^2}$.
+
+- **Coulomb**: $E_d = 4\mu N a_p$, logo $c_{eq} = \dfrac{4\mu N}{\pi\omega a_p}$.
+- **Estrutural**: $E_d = \pi k\eta a_p^2$, logo $\xi_{eq} = \dfrac{\eta}{2r}$ (na ressonância, $\eta/2$).
+:::
+
+::: {.column width="44%"}
+![](figures/laco-amortecimento.svg){fig-alt="Força de amortecimento viscoso versus deslocamento em regime permanente: uma elipse cuja área é a energia dissipada por ciclo."}
+:::
+
+::::
+
+::: aside
+Soriano, §3-5.5.
+:::
+
+### Transmissão de vibração: movimento da base {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="48%" .smaller-text}
+Base com $u_b(t)$; deslocamento relativo $w = u - u_b$:
+
+$$
+m(\ddot w + \ddot u_b) + c\dot w + k w = 0
+$$
+
+$$
+\rightarrow\; m\ddot w + c\dot w + k w = -m\ddot u_b
+$$
+
+O movimento da base equivale a uma força $-m\ddot u_b$. Com $u_b = u_{bo}\cos(\omega t)$:
+
+$$
+\frac{w_{máx}}{u_{bo}} = r^2 A_d
+\qquad
+\frac{u_{máx}}{u_{bo}} = A_d\sqrt{1 + (2r\xi)^2}
+$$
+
+:::
+
+::: {.column width="52%"}
+![](figures/deslocamento-relativo.svg){fig-alt="Fator de amplificação do deslocamento relativo versus r: parte de 0, pico perto de r = 1 e tende a 1 para r grande."}
+:::
+
+::::
+
+### Força transmitida e isolamento {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="48%" .smaller-text}
+Máquina sob $f_o\cos(\omega t)$ sobre a base. Em regime permanente:
+
+$$
+f_{el,máx} = f_o A_d, \qquad f_{a,máx} = 2f_o\xi r A_d
+$$
+
+Defasadas de $\pi/2$, combinam-se quadraticamente:
+
+$$
+\boxed{TR = \frac{f_{máx}}{f_o} = A_d\sqrt{1 + (2r\xi)^2}}
+$$
+
+- Igual ao fator do deslocamento absoluto sob movimento da base.
+- **$r < \sqrt2$**: a força transmitida **supera** a aplicada.
+- **$r > \sqrt2$**: há **isolamento**; nesse trecho o amortecimento pouco ajuda.
+- Eficiência: $\;E = 1 - TR = \dfrac{r^2 - 2}{r^2 - 1}$ (com $\xi = 0$).
+:::
+
+::: {.column width="52%"}
+![](figures/transmissibilidade.svg){fig-alt="Transmissibilidade versus r para vários ξ: todas as curvas passam por 1 em r = √2 e ficam abaixo de 1 depois."}
+:::
+
+::::
+
+### 4.3 Força periódica: série de Fourier
+
+Força com **período fundamental** $T_o$, $f(t + qT_o) = f(t)$, e $\omega_o = 2\pi/T_o$:
+
+$$
+f(t) = a_o + \sum_{q=1}^{\infty}\big(a_q\cos(q\omega_o t) + b_q\sin(q\omega_o t)\big)
+$$
+
+$$
+a_o = \frac{1}{T_o}\int_{T_o} f\,dt,
+\quad
+a_q = \frac{2}{T_o}\int_{T_o} f\cos(q\omega_o t)\,dt,
+\quad
+b_q = \frac{2}{T_o}\int_{T_o} f\sin(q\omega_o t)\,dt
+$$
+
+- Função **par**: só cossenos ($b_q = 0$). **Ímpar**: só senos.
+- Forma compacta: $f(t) = \sum_q c_q\cos(q\omega_o t + \phi_q)$, com $c_q = \sqrt{a_q^2 + b_q^2}$ (**espectro de amplitudes**).
+
+::: aside
+Soriano, §3-6.
+:::
+
+### Harmônicos de uma onda quadrada {.unlisted}
+
+```{=html}
+<iframe src="animations/fourier.html" title="Série de Fourier de uma onda quadrada"
+        width="100%" height="560" loading="lazy" allowfullscreen></iframe>
+```
+
+### Resposta em regime permanente {.unlisted}
+
+Sistema **linear**: a resposta é a **soma** das respostas a cada harmônico, cada um com seu $r_q = q\omega_o/\omega_n$:
+
+$$
+\phi_q = \operatorname{arctg}\frac{2\xi r_q}{1 - r_q^2}
+$$
+
+$$
+u(t) = \frac{a_o}{k} + \frac1k\sum_{q=1}^{\infty}\frac{A_q\cos(q\omega_o t) + B_q\sin(q\omega_o t)}{(1 - r_q^2)^2 + (2r_q\xi)^2}
+$$
+
+$$
+A_q = a_q(1 - r_q^2) - 2b_qr_q\xi,
+\qquad
+B_q = b_q(1 - r_q^2) + 2a_qr_q\xi
+$$
+
+- Na prática, bastam os **primeiros** harmônicos, cujos coeficientes são maiores.
+- **Ressonância** quando algum $q\omega_o \approx \omega_n$, relevante só para os primeiros $q$.
+
+### 4.4 Força aperiódica: integral de Duhamel
+
+:::: {.columns}
+
+::: {.column width="50%" .smaller-text}
+Um **impulso** $I = f(\tau)\,d\tau$ altera a velocidade (2ª lei de Newton):
+
+$$
+m\frac{d\dot u}{d\tau} = f(\tau) \;\rightarrow\; d\dot u = \frac{f(\tau)\,d\tau}{m}
+$$
+
+É uma vibração livre a partir de $\tau$, com $u_o = 0$ e $v_o = d\dot u$:
+
+$$
+du(t) = \frac{f(\tau)\,d\tau}{m\omega_a}\,e^{-\xi\omega_n(t - \tau)}\sin\big(\omega_a(t - \tau)\big)
+$$
+
+Somando todos os impulsos (sistema linear):
+:::
+
+::: {.column width="50%" .smaller-text}
+$$
+u(t) = \frac{1}{m\omega_a}\int_0^t f(\tau)\,h(t - \tau)\,d\tau
+$$
+
+$$
+h(t - \tau) = e^{-\xi\omega_n(t - \tau)}\sin\big(\omega_a(t - \tau)\big)
+$$
+
+- É uma **integral de convolução**.
+- Condições iniciais não nulas: soma-se a vibração livre.
+- Sem amortecimento: $\xi = 0$ e $\omega_a = \omega_n$.
+:::
+
+::::
+
+::: aside
+Soriano, §3-7.1.
+:::
+
+### Duhamel passo a passo {.unlisted}
+
+```{=html}
+<iframe src="animations/duhamel.html" title="Integral de Duhamel"
+        width="100%" height="590" loading="lazy" allowfullscreen></iframe>
+```
+
+### Força em degrau {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="40%" .smaller-text}
+$f(\tau) = f_o$ constante a partir de $t = 0$:
+
+$$
+\begin{aligned}
+u(t) = \frac{f_o}{k}\Big(1 - {} & e^{-\xi\omega_n t}\Big(\cos(\omega_a t) \\
+& + \frac{\xi\omega_n}{\omega_a}\sin(\omega_a t)\Big)\Big)
+\end{aligned}
+$$
+
+Sem amortecimento:
+
+$$
+u(t) = \frac{f_o}{k}\big(1 - \cos(\omega_n t)\big),
+\qquad
+u_{máx} = 2\frac{f_o}{k}
+$$
+
+Uma carga aplicada **subitamente** dá o **dobro** do deslocamento estático.
+:::
+
+::: {.column width="60%"}
+![](figures/degrau.svg){fig-alt="Resposta normalizada à força em degrau: sem amortecimento oscila entre 0 e 2; com amortecimento decai para 1."}
+:::
+
+::::
+
+### Segmentos lineares: solução exata passo a passo {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="52%" .smaller-text}
+Força **linear** em cada passo, $0 \le \tau \le \Delta t$:
+
+$$
+f(\tau) = f_{i-1} + \frac{\Delta f_i}{\Delta t}\tau
+$$
+
+$$
+u_p(\tau) = \frac{f_{i-1}}{k} - \frac{2\xi\Delta f_i}{k\,\omega_n\Delta t} + \frac{\Delta f_i}{k\,\Delta t}\tau
+$$
+
+Mais a complementar, com $a_1, a_2$ das condições $u_{i-1}, \dot u_{i-1}$. Em $\tau = \Delta t$:
+
+$$
+\begin{cases}
+u_i = a_{11}u_{i-1} + a_{12}\dot u_{i-1} - b_{11}f_{i-1} - b_{12}f_i\\
+\dot u_i = a_{21}u_{i-1} + a_{22}\dot u_{i-1} - b_{21}f_{i-1} - b_{22}f_i
+\end{cases}
+$$
+
+Os coeficientes dependem só de $m, \xi, \omega_n, \Delta t$: são calculados **uma vez**. O resultado é exato para força linear por partes, sem acúmulo de erro.
+:::
+
+::: {.column width="48%"}
+![](figures/segmentos-lineares.svg){fig-alt="Força discretizada em instantes t_i e interpolada por segmentos lineares, com o trapézio do passo entre t_(i−1) e t_i destacado."}
+:::
+
+::::
+
+::: aside
+Soriano, §3-7.2, Eqs. 3-7.23 a 3-7.25.
+:::
+
+### 4.5 Integração numérica: diferença finita central
+
+::: {.smaller-text}
+Aproximações das derivadas em $t_i$:
+
+$$
+\dot u_i = \frac{u_{i+1} - u_{i-1}}{2\Delta t},
+\qquad
+\ddot u_i = \frac{u_{i+1} - 2u_i + u_{i-1}}{\Delta t^2}
+$$
+
+Substituindo em $m\ddot u_i + c\dot u_i + k u_i = f_i$:
+
+$$
+\underbrace{\Big(\frac{m}{\Delta t^2} + \frac{c}{2\Delta t}\Big)}_{m'}u_{i+1}
+= \underbrace{f_i - \Big(k - \frac{2m}{\Delta t^2}\Big)u_i - \Big(\frac{m}{\Delta t^2} - \frac{c}{2\Delta t}\Big)u_{i-1}}_{f_i'}
+$$
+
+- **Explícito**: $u_{i+1}$ sai do equilíbrio no instante **anterior**. Início com $u_{-1} = u_o - v_o\Delta t + \ddot u_o\Delta t^2/2$.
+- **Condicionalmente estável**: $\Delta t \le T_n/\pi$. Para precisão, $\Delta t \le T_n/10$.
+:::
+
+::: aside
+Soriano, §3-7.3.1.
+:::
+
+### Método de Newmark (aceleração média) {.unlisted}
+
+::: {.smaller-text}
+Aceleração **constante** no passo, igual à média $\tfrac12(\ddot u_{i-1} + \ddot u_i)$. Integrando:
+
+$$
+\dot u_i = \dot u_{i-1} + \frac{\ddot u_{i-1} + \ddot u_i}{2}\Delta t,
+\qquad
+u_i = u_{i-1} + \dot u_{i-1}\Delta t + \frac{\ddot u_{i-1} + \ddot u_i}{4}\Delta t^2
+$$
+
+Isolando $\ddot u_i$ e $\dot u_i$ e substituindo no equilíbrio em $t_i$:
+
+$$
+\underbrace{\Big(k + \frac{4m}{\Delta t^2} + \frac{2c}{\Delta t}\Big)}_{k'}u_i
+= f_i + m\Big(\ddot u_{i-1} + \frac{4\dot u_{i-1}}{\Delta t} + \frac{4u_{i-1}}{\Delta t^2}\Big) + c\Big(\dot u_{i-1} + \frac{2u_{i-1}}{\Delta t}\Big)
+$$
+
+- **Implícito** (equilíbrio no **mesmo** instante), **incondicionalmente estável** e sem amortecimento numérico.
+- É o caso $\gamma = \tfrac12$, $\beta = \tfrac14$ da família de Newmark; $\beta = \tfrac16$ dá aceleração linear.
+- **Wilson θ**: aceleração linear num intervalo estendido $\theta\Delta t$ ($\theta = 1{,}4$), para estabilidade.
+:::
+
+::: aside
+Soriano, §3-7.3.2 e 3-7.3.3.
+:::
+
+### Precisão depende de $\Delta t$ {.unlisted}
+
+![](figures/integracao-numerica.svg){fig-alt="Diferença finita central e Newmark comparados com a solução exata sob força harmônica: com Δt = 0,2 s há erro de amplitude e de período; com Δt = 0,02 s as curvas coincidem." width="62%" fig-align="center" .nostretch}
+
+- Erros típicos: **instabilidade**, **amortecimento numérico** e **alongamento de período**. Todos diminuem com $\Delta t$ menor.
+- Os métodos numéricos estendem-se a comportamento **não linear** (rigidez tangente $k_t$ e iterações de Newton-Raphson) e a sistemas de vários graus de liberdade.
+
+## Resumo
+
+::: {.smaller-text .nonincremental}
+| | Equação | Resultado-chave |
+|---|---|---|
+| 1. Livre, sem amortecimento | $m\ddot u + k u = 0$ | $\omega_n = \sqrt{k/m}$, $\;u = a\cos(\omega_n t - \phi)$ |
+| 2. Harmônica, sem amortecimento | $m\ddot u + k u = f_o\cos\omega t$ | $A_d = 1/\lvert 1 - r^2\rvert$, ressonância, batimento |
+| 3. Livre, amortecida | $m\ddot u + c\dot u + k u = 0$ | $\xi = c/(2m\omega_n)$, $\;\omega_a = \omega_n\sqrt{1 - \xi^2}$, $\;\delta \approx 2\pi\xi$ |
+| 4. Forçada, amortecida | $m\ddot u + c\dot u + k u = f(t)$ | $A_d = 1/\sqrt{(1 - r^2)^2 + (2r\xi)^2}$, Fourier, Duhamel, Newmark |
+
+Referência: H. L. Soriano, *Dinâmica das Estruturas* (Elsevier), caps. 2 e 3.
+:::
