@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
 <rect width="860" height="400" fill="#ffffff"/>
 <defs><clipPath id="c3"><rect x="90" y="30" width="560" height="300"/></clipPath></defs><path d="M90 30 V330 H650" fill="none" stroke="#6b7487" stroke-width="1.5"/>
-<text x="370.0" y="366.0" font-size="15" fill="#5c6577" text-anchor="middle" font-weight="600" >r = ω / ω_n</text>
+<text x="370.0" y="366.0" font-size="15" fill="#5c6577" text-anchor="middle" font-weight="600" >r = ω / ω<tspan dy="4.2" font-size="10.8">n</tspan></text>
 <text transform="translate(46 180.0) rotate(-90)" text-anchor="middle" font-size="15" font-weight="600" fill="#5c6577">TR = u_máx/u_bo</text>
 <line x1="90.0" y1="330" x2="90.0" y2="335" stroke="#6b7487"/>
 <text x="90.0" y="349.0" font-size="12" fill="#5c6577" text-anchor="middle" font-weight="400" >0</text>

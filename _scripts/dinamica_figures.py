@@ -47,12 +47,12 @@ def zero_axes(ax, xlabel, ylabel, xticks=(), yticks=(), xfmt="{:g}", yfmt="{:g}"
     _, z = ax.px(0, 0)
     out = (f'<line x1="{l}" y1="{t}" x2="{l}" y2="{t + h}" stroke="{AXIS}" stroke-width="1.5"/>\n'
            f'<line x1="{l}" y1="{z:.1f}" x2="{l + w}" y2="{z:.1f}" stroke="{AXIS}" stroke-width="1.5"/>\n'
-           + text(l + w + 8, z + 5, xlabel, 15, MUTED, "start", 600)
+           + text(l + w, t + h + 36, xlabel, 15, MUTED, "end", 600)
            + text(l - 10, t - 10, ylabel, 15, MUTED, "start", 600))
     for v in xticks:
         x, _ = ax.px(v, 0)
         out += f'<line x1="{x:.1f}" y1="{z - 4:.1f}" x2="{x:.1f}" y2="{z + 4:.1f}" stroke="{AXIS}"/>\n'
-        out += text(x, z + 19, xfmt.format(v) if not isinstance(v, str) else v, 12, MUTED, "middle")
+        out += text(x, t + h + 18, xfmt.format(v) if not isinstance(v, str) else v, 12, MUTED, "middle")
     for v in yticks:
         _, y = ax.px(0, v)
         out += f'<line x1="{l - 4}" y1="{y:.1f}" x2="{l}" y2="{y:.1f}" stroke="{AXIS}"/>\n'
@@ -122,7 +122,7 @@ def oscillator(x0, y0, damped=False, force=True, label_u=True):
         out += (f'<path d="M{x0 + 14} {yd} H{x0 + 100} M{x0 + 100} {yd - 14} V{yd + 14} M{x0 + 85} {yd - 18} H{x0 + 140} M{x0 + 85} {yd + 18} H{x0 + 140} '
                 f'M{x0 + 140} {yd - 18} V{yd + 18}" fill="none" stroke="{AMBER}" stroke-width="2.5"/>\n'
                 f'<path d="M{x0 + 100} {yd} H{x0 + 220}" stroke="{AMBER}" stroke-width="2.5"/>\n'
-                + text(x0 + 117, yd + 40, "c", 18, AMBER, "middle", 700))
+                + text(x0 + 152, yd - 5, "c", 18, AMBER, "start", 700))
     out += (f'<rect x="{x0 + 220}" y="{y0 - 40}" width="90" height="80" rx="6" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.5"/>\n'
             + text(x0 + 265, y0 + 8, "m", 24, PURPLE, "middle", 700)
             + f'<circle cx="{x0 + 242}" cy="{y0 + 45}" r="5" fill="#fff" stroke="{AXIS}" stroke-width="2"/>'
@@ -150,13 +150,13 @@ def model_figures():
     cx, cy = 260, 130
     b = ARROW + (f'<rect x="{cx - 45}" y="{cy - 40}" width="90" height="80" rx="6" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.5"/>\n'
                  + text(cx, cy + 8, "m", 24, PURPLE, "middle", 700))
-    for dy, lab, col in [(-22, "k u(t)", BLUE), (0, "c u̇(t)", AMBER), (22, "m ü(t)", TEAL)]:
+    for dy, lab, col in [(-14, "k u(t)", BLUE), (14, "c u̇(t)", AMBER)]:
         b += f'<path d="M{cx - 47} {cy + dy} H{cx - 150}" stroke="{col}" stroke-width="3" marker-end="url(#ar)"/>\n'
         b += text(cx - 158, cy + dy + 5, lab, 16, col, "end", 700)
     b += f'<path d="M{cx + 47} {cy} H{cx + 140}" stroke="{RED}" stroke-width="3" marker-end="url(#ar)"/>\n'
     b += text(cx + 148, cy + 6, "f(t)", 16, RED, "start", 700)
-    b += f'<path d="M{cx} {cy - 70} H{cx + 70}" stroke="{INK}" stroke-width="2" marker-end="url(#ar)"/>' + text(cx + 78, cy - 64, "u, u̇, ü (+)", 14, INK)
-    b += text(cx, cy + 82, "força elástica, de amortecimento e de inércia (d'Alembert) contra a excitação", 14, MUTED, "middle")
+    b += f'<path d="M{cx} {cy - 70} H{cx + 70}" stroke="{INK}" stroke-width="2" marker-end="url(#ar)"/>' + text(cx + 78, cy - 64, "u, u̇, ü positivos", 14, INK)
+    b += text(cx, cy + 82, "forças horizontais sobre a massa", 14, MUTED, "middle")
     write("dcl", 560, 230, b)
 
 
@@ -328,7 +328,7 @@ def underdamped_envelope():
     b = zero_axes(ax, "t", "u(t)")
     env = a * np.exp(-xi * wn * t)
     b += curve(ax, t, env, RED, 2.5, "8 5") + curve(ax, t, -env, RED, 2.5, "8 5") + curve(ax, t, u, BLUE, 3.5)
-    b += text(ax.px(1.3, 0)[0], ax.px(0, 0.75)[1], "± a e^(−ξ ω_n t)", 16, RED, weight=700)
+    b += text(ax.px(1.3, 0)[0], ax.px(0, 0.75)[1], "± a e^(−ξω_n t)", 16, RED, weight=700)
     # T_a between two peaks
     tp = np.array([tt for tt in t[1:-1]])
     du = np.diff(u)
@@ -455,8 +455,8 @@ def bandwidth():
         x = r[i]
         b += vline(ax, x, TEAL, "3 4") + text(ax.px(x, 0)[0], ax.t + ax.h + 20, lab, 15, TEAL, "middle", 700)
     b += vline(ax, 1, MUTED, "2 4") + text(ax.px(1, 0)[0], ax.t + ax.h + 20, "ω_n", 15, MUTED, "middle", 700)
-    b += text(ax.px(1.06, 0)[0], ax.px(0, Am)[1] + 4, "a_p,máx", 15, BLUE, weight=700)
-    b += text(ax.px(1.18, 0)[0], ax.px(0, lvl)[1] - 8, "a_p,máx / √2", 15, RED, weight=700)
+    b += text(ax.px(1.06, 0)[0], ax.px(0, Am)[1] + 4, "a_(p,máx)", 15, BLUE, weight=700)
+    b += text(ax.px(1.18, 0)[0], ax.px(0, lvl)[1] - 8, "a_(p,máx) / √2", 15, RED, weight=700)
     b += text(ax.l + ax.w, ax.t + ax.h + 50, "ξ ≅ (ω_2 − ω_1) / (2 ω_n)", 17, PURPLE, "end", 700)
     write("meia-potencia", 760, 400, b)
 
@@ -689,11 +689,158 @@ def numeric_compare():
     write("integracao-numerica", 960, 420, body)
 
 
+def dashpot(x1, y1, x2, y2, colour):
+    """Viscous damper between two points (cylinder + piston), any direction."""
+    ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    L = math.hypot(x2 - x1, y2 - y1)
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    h = L / 2
+    return (f'<g transform="translate({mx:.1f} {my:.1f}) rotate({ang:.1f})" fill="none" stroke="{colour}" stroke-width="2.5">'
+            f'<path d="M{-h:.1f} 0 H-14 M-14 -11 V11 M-22 -15 H22 M-22 15 H22 M22 -15 V15 M6 0 H{h:.1f} M6 -10 V10"/></g>\n')
+
+
+def frame_animation():
+    """Classical portal frame (rigid beam with mass m, two columns k/2, rotor,
+    viscous brace) turned into the mass-spring-damper oscillator."""
+    gy, top, xl, xr, D = 370, 170, 130, 370, 44
+
+    def column(x0, sway):
+        ys = np.linspace(gy, top, 40)
+        sv = (gy - ys) / (gy - top)
+        xs = x0 + sway * (3 * sv ** 2 - 2 * sv ** 3)
+        return "M" + " L".join(f"{a:.1f} {b:.1f}" for a, b in zip(xs, ys))
+
+    ground = (f'<line x1="70" y1="{gy}" x2="430" y2="{gy}" stroke="{AXIS}" stroke-width="2"/>'
+              + "".join(f'<line x1="{x}" y1="{gy}" x2="{x - 10}" y2="{gy + 10}" stroke="{AXIS}"/>' for x in range(80, 431, 14)))
+    rotor = (f'<circle cx="250" cy="122" r="24" fill="#fff" stroke="{INK}" stroke-width="2.5"/>'
+             f'<line x1="250" y1="122" x2="267" y2="105" stroke="{INK}" stroke-width="2"/>'
+             f'<circle cx="267" cy="105" r="6" fill="{RED}"/>'
+             f'<path d="M226 146 H274" stroke="{INK}" stroke-width="3"/>\n')
+    beam = (f'<rect x="{xl - 14}" y="{top - 22}" width="{xr - xl + 28}" height="24" rx="3" fill="{PURPLE}" fill-opacity="0.18" stroke="{PURPLE}" stroke-width="2.5"/>'
+            + text(xl + 4, top + 24, "viga rígida, massa m", 15, PURPLE, weight=700))
+    cols = (f'<path d="{column(xl, 0)}" stroke="{BLUE}" stroke-width="5" fill="none"/>'
+            f'<path d="{column(xr, 0)}" stroke="{BLUE}" stroke-width="5" fill="none"/>')
+    body = step(1, ground + cols + beam + rotor, until=1)
+    deformed = (ground
+                + f'<path d="{column(xl, 0)}" stroke="{GRID}" stroke-width="4" fill="none" stroke-dasharray="6 5"/>'
+                + f'<path d="{column(xr, 0)}" stroke="{GRID}" stroke-width="4" fill="none" stroke-dasharray="6 5"/>'
+                + f'<path d="{column(xl, D)}" stroke="{BLUE}" stroke-width="5" fill="none"/>'
+                + f'<path d="{column(xr, D)}" stroke="{BLUE}" stroke-width="5" fill="none"/>'
+                + f'<g transform="translate({D} 0)">{beam.replace(text(xl + 4, top + 24, "viga rígida, massa m", 15, PURPLE, weight=700), "")}{rotor}</g>'
+                + f'<path d="M{xr + 18 + D} {top - 10} H{xr + 58 + D}" stroke="{INK}" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>'
+                + text(xr + 18 + D, top + 18, "u(t)", 17, INK, weight=700))
+    body += step(2, deformed)
+    body += step(3, text(xl - 12, 290, "k/2", 18, BLUE, "end", 800) + text(xr + D + 16, 290, "k/2", 18, BLUE, "start", 800)
+                 + text(250, 405, "coluna biengastada: k/2 = 12EI/h³", 15, BLUE, "middle", 700))
+    body += step(4, dashpot(xl + 12, gy - 8, xr + D - 12, top + 6, AMBER) + text(246, 238, "c", 18, AMBER, "middle", 800))
+    body += step(5, f'<path d="M{250 + D + 26} 122 H{250 + D + 92}" stroke="{RED}" stroke-width="3" marker-end="url(#ar)"/>'
+                 + text(250 + D + 98, 128, "f(t)", 17, RED, weight=700)
+                 + text(250 + D, 78, "rotor excêntrico", 14, RED, "middle", 700))
+    eq = (f'<path d="M478 262 H538" stroke="{MUTED}" stroke-width="3" marker-end="url(#ar)"/>'
+          + text(508, 250, "≡", 22, MUTED, "middle", 700)
+          + oscillator(555, 215, damped=True)
+          + text(785, 330, "k = k/2 + k/2 (molas em paralelo)", 15, BLUE, "middle", 700))
+    body += step(6, eq)
+    steps = [
+        ("Um pórtico", "Viga rígida (massa m) sobre duas colunas de massa desprezível, com um equipamento rotativo apoiado na viga."),
+        ("Um grau de liberdade", "Com a viga rígida e as colunas inextensíveis, só há um movimento possível: o deslocamento lateral u(t) da viga."),
+        ("Rigidez das colunas", "Cada coluna biengastada resiste ao deslocamento com k/2 = 12EI/h³. As duas trabalham juntas: k = k/2 + k/2."),
+        ("Amortecimento", "A dissipação de energia (material, ligações, contraventamento) é representada por um amortecedor viscoso c."),
+        ("Excitação", "O rotor desbalanceado aplica à viga uma força horizontal f(t) = m′ω²r_e cos(ωt)."),
+        ("O oscilador simples", "O pórtico equivale a uma massa m ligada a uma mola k e a um amortecedor c, sob a força f(t)."),
+    ]
+    stepper_page(ANIM / "portico.html", "Do pórtico ao oscilador simples", "0 0 1000 420", ARROW + body, steps,
+                 "Pórtico com viga rígida de massa m, colunas de rigidez k/2, amortecedor e rotor, transformado num sistema massa-mola-amortecedor",
+                 generator=GEN)
+
+
+def free_response_animation():
+    """u(t) = a cos(ω_n t − φ) built element by element, with the rotating vector."""
+    uo = 0.6
+    phi = math.acos(uo)            # a = 1, v_o/ω_n = sin φ = 0.8
+    ax = Axes(370, 50, 560, 320, xlim=(0, 2.45 * PI), ylim=(-1.6, 1.25))
+    cx, cy = 175, ax.px(0, 0)[1]
+    R = ax.px(0, 0)[1] - ax.px(0, 1)[1]      # circle radius = amplitude, same scale
+    th = np.linspace(0, 2.45 * PI, 600)
+    u = np.cos(th - phi)
+
+    def P(t):
+        q = t - phi
+        return cx - R * math.sin(q), cy - R * math.cos(q)
+
+    base = (f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{GRID}" stroke-width="2"/>'
+            f'<line x1="{cx}" y1="{cy - R - 18}" x2="{cx}" y2="{cy + R + 18}" stroke="{AXIS}"/>'
+            f'<line x1="{cx - R - 18}" y1="{cy}" x2="{cx + R + 18}" y2="{cy}" stroke="{AXIS}"/>'
+            + text(cx + 8, cy - R - 22, "u", 15, MUTED, weight=700)
+            + zero_axes(ax, "ω_n t", "u(t)", xticks=[PI / 2, PI, 3 * PI / 2, 2 * PI]))
+    for v, lab in [(PI / 2, "π/2"), (PI, "π"), (3 * PI / 2, "3π/2"), (2 * PI, "2π")]:
+        base = base.replace(f">{v:g}<", f">{lab}<")
+    base += curve(ax, th, u, BLUE, 3.5)
+    body = step(1, base)
+
+    x0, y0 = ax.px(0, uo)
+    px, py = P(0)
+    vec0 = (f'<line x1="{cx}" y1="{cy}" x2="{px:.1f}" y2="{py:.1f}" stroke="{PURPLE}" stroke-width="3"/>'
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="{PURPLE}"/>'
+            f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{x0:.1f}" y2="{y0:.1f}" stroke="{RED}" stroke-dasharray="4 4"/>')
+    body += step(2, vec0 + f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="7" fill="{RED}"/>'
+                 + text(ax.l - 10, y0 + 5, "u_o", 16, RED, "end", 800))
+    # tangent with slope v_o at t = 0 (in plot units: du/d(ω_n t) = sin φ)
+    t2 = 0.5
+    xa, ya = ax.px(0, uo)
+    xb, yb = ax.px(t2, uo + math.sin(phi) * t2)
+    body += step(3, f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{AMBER}" stroke-width="3"/>'
+                 + text(ax.px(0.12, 0)[0], ax.px(0, -0.35)[1], "inclinação em t = 0:", 15, AMBER, weight=700)
+                 + text(ax.px(0.12, 0)[0], ax.px(0, -0.35)[1] + 20, "u̇(0) = v_o", 15, AMBER, weight=700))
+    amp_ = (hline(ax, 1, TEAL) + hline(ax, -1, TEAL)
+            + text(ax.l - 10, ax.px(0, 1)[1] + 5, "+a", 16, TEAL, "end", 800)
+            + text(ax.l - 10, ax.px(0, -1)[1] + 5, "−a", 16, TEAL, "end", 800)
+            + text(cx - R / 2 - 6, cy + 22, "a", 17, TEAL, "middle", 800)
+            + f'<line x1="{cx}" y1="{cy}" x2="{cx - R}" y2="{cy}" stroke="{TEAL}" stroke-width="3"/>')
+    body += step(4, amp_)
+    # phase: first peak at ω_n t = φ; angle φ on the circle between the vertical and the vector
+    arc = []
+    for q in np.linspace(0, phi, 20):
+        arc.append((cx + 46 * math.sin(q), cy - 46 * math.cos(q)))
+    arcd = "M" + " L".join(f"{a:.1f} {b:.1f}" for a, b in arc)
+    xp, _ = ax.px(phi, 0)
+    body += step(5, f'<path d="{arcd}" fill="none" stroke="{RED}" stroke-width="2.5"/>'
+                 + text(cx + 22, cy - 56, "φ", 17, RED, "middle", 800)
+                 + f'<line x1="{xp:.1f}" y1="{ax.px(0, 0)[1]:.1f}" x2="{xp:.1f}" y2="{ax.px(0, 1)[1]:.1f}" stroke="{RED}" stroke-width="1.6" stroke-dasharray="6 5"/>'
+                 + text(xp, ax.px(0, 0)[1] + 20, "φ", 16, RED, "middle", 800)
+                 + text(xp + 8, ax.px(0, 1.12)[1], "pico em ω_n t = φ", 14, RED, weight=700))
+    x1p, x2p = ax.px(phi, 0)[0], ax.px(phi + 2 * PI, 0)[0]
+    yT = ax.px(0, -1.22)[1]
+    body += step(6, f'<line x1="{x2p:.1f}" y1="{ax.px(0, 1)[1]:.1f}" x2="{x2p:.1f}" y2="{yT:.1f}" stroke="{PURPLE}" stroke-width="1.4" stroke-dasharray="3 4"/>'
+                 + f'<line x1="{x1p:.1f}" y1="{ax.px(0, -1)[1]:.1f}" x2="{x1p:.1f}" y2="{yT:.1f}" stroke="{PURPLE}" stroke-width="1.4" stroke-dasharray="3 4"/>'
+                 + f'<path d="M{x1p:.1f} {yT:.1f} H{x2p:.1f}" stroke="{PURPLE}" stroke-width="2.2" marker-start="url(#ar)" marker-end="url(#ar)"/>'
+                 + text((x1p + x2p) / 2, yT + 22, "um ciclo: ω_n T_n = 2π", 15, PURPLE, "middle", 800))
+    q = 1.15 * PI
+    px, py = P(q)
+    qx, qy = ax.px(q, math.cos(q - phi))
+    body += step(7, f'<line x1="{cx}" y1="{cy}" x2="{px:.1f}" y2="{py:.1f}" stroke="{INK}" stroke-width="3"/>'
+                 f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="{INK}"/>'
+                 f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{qx:.1f}" y2="{qy:.1f}" stroke="{INK}" stroke-dasharray="4 4"/>'
+                 f'<circle cx="{qx:.1f}" cy="{qy:.1f}" r="7" fill="{INK}"/>'
+                 + text(cx, cy + R + 44, "ângulo do vetor: ω_n t − φ", 15, INK, "middle", 700))
+    steps = [
+        ("A resposta livre", "u(t) = u_o cos(ω_n t) + (v_o/ω_n) sin(ω_n t) = a cos(ω_n t − φ). Vamos identificar cada elemento."),
+        ("Deslocamento inicial u_o", "Em t = 0 a curva parte de u_o: a projeção vertical do vetor girante no instante inicial."),
+        ("Velocidade inicial v_o", "A inclinação da curva em t = 0 é a velocidade inicial: u̇(0) = v_o."),
+        ("Amplitude a", "O raio do círculo é a amplitude: a = √(u_o² + (v_o/ω_n)²). A resposta oscila entre −a e +a."),
+        ("Ângulo de fase φ", "φ = arctg(v_o/(u_o ω_n)) é o ângulo inicial do vetor. O primeiro pico ocorre em ω_n t = φ: a resposta está atrasada de φ em relação a cos(ω_n t)."),
+        ("Período natural T_n", "O vetor gira com velocidade angular ω_n: um ciclo completo leva T_n = 2π/ω_n."),
+        ("O vetor girante", "Em cada instante, u(t) é a projeção vertical de um vetor de módulo a que gira com ω_n: movimento harmônico simples."),
+    ]
+    stepper_page(ANIM / "resposta-livre.html", "Resposta livre não amortecida", "0 0 1000 420", ARROW + body, steps,
+                 "Resposta livre a cos(ω_n t − φ) com u_o, v_o, amplitude, ângulo de fase e período identificados, e o vetor girante", generator=GEN)
+
+
 if __name__ == "__main__":
     model_figures()
-    free_undamped()
+    frame_animation()
+    free_response_animation()
     normalized_derivatives()
-    phasor_animation()
     composition_undamped()
     amplification_undamped()
     beating()

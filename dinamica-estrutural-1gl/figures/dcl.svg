@@ -3,14 +3,12 @@
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
 <rect x="215" y="90" width="90" height="80" rx="6" fill="#6c4fb0" fill-opacity="0.15" stroke="#6c4fb0" stroke-width="2.5"/>
 <text x="260.0" y="138.0" font-size="24" fill="#6c4fb0" text-anchor="middle" font-weight="700" >m</text>
-<path d="M213 108 H110" stroke="#3d68a8" stroke-width="3" marker-end="url(#ar)"/>
-<text x="102.0" y="113.0" font-size="16" fill="#3d68a8" text-anchor="end" font-weight="700" >k u(t)</text>
-<path d="M213 130 H110" stroke="#b9822c" stroke-width="3" marker-end="url(#ar)"/>
-<text x="102.0" y="135.0" font-size="16" fill="#b9822c" text-anchor="end" font-weight="700" >c u̇(t)</text>
-<path d="M213 152 H110" stroke="#2a8c7d" stroke-width="3" marker-end="url(#ar)"/>
-<text x="102.0" y="157.0" font-size="16" fill="#2a8c7d" text-anchor="end" font-weight="700" >m ü(t)</text>
+<path d="M213 116 H110" stroke="#3d68a8" stroke-width="3" marker-end="url(#ar)"/>
+<text x="102.0" y="121.0" font-size="16" fill="#3d68a8" text-anchor="end" font-weight="700" >k u(t)</text>
+<path d="M213 144 H110" stroke="#b9822c" stroke-width="3" marker-end="url(#ar)"/>
+<text x="102.0" y="149.0" font-size="16" fill="#b9822c" text-anchor="end" font-weight="700" >c u̇(t)</text>
 <path d="M307 130 H400" stroke="#b4495a" stroke-width="3" marker-end="url(#ar)"/>
 <text x="408.0" y="136.0" font-size="16" fill="#b4495a" text-anchor="start" font-weight="700" >f(t)</text>
-<path d="M260 60 H330" stroke="#1b2333" stroke-width="2" marker-end="url(#ar)"/><text x="338.0" y="66.0" font-size="14" fill="#1b2333" text-anchor="start" font-weight="400" >u, u̇, ü (+)</text>
-<text x="260.0" y="212.0" font-size="14" fill="#5c6577" text-anchor="middle" font-weight="400" >força elástica, de amortecimento e de inércia (d'Alembert) contra a excitação</text>
+<path d="M260 60 H330" stroke="#1b2333" stroke-width="2" marker-end="url(#ar)"/><text x="338.0" y="66.0" font-size="14" fill="#1b2333" text-anchor="start" font-weight="400" >u, u̇, ü positivos</text>
+<text x="260.0" y="212.0" font-size="14" fill="#5c6577" text-anchor="middle" font-weight="400" >forças horizontais sobre a massa</text>
 </svg>
