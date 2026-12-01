@@ -280,29 +280,15 @@ A conservação da energia leva à **mesma** equação do equilíbrio dinâmico 
 
 ## 2 Vibração forçada harmônica não amortecida
 
-Força $f(t) = f_o\cos(\omega t)$, com **frequência forçante** $\omega$. Forças harmônicas são frequentes (rotores desbalanceados) e são a base das forças periódicas e aperiódicas (Fourier).
-
-### 2.1 Massa excêntrica
-
-- Massa $m'$ a uma excentricidade $r_e$, girando com velocidade angular constante $\omega$.
-- Aceleração normal $a_n = \omega^2 r_e$; a força de inércia centrífuga é $m'\omega^2 r_e$.
-- Sua projeção na direção do grau de liberdade $u$:
-
-$$
-f(t) = (m'\omega^2 r_e)\cos(\omega t) = f_o\cos(\omega t)
-$$
+Da equação da Seção 1.2 com $c = 0$ e uma força harmônica de **frequência forçante** $\omega$:
 
 $$
 \boxed{m\ddot u(t) + k\,u(t) = f_o\cos(\omega t)}
 $$
 
-- A força transmitida ao apoio é a força elástica $k\,u(t)$.
+A solução homogênea já é conhecida (Parte 1); falta a **solução particular**.
 
-::: aside
-Soriano, §2-3. No livro, a excentricidade é $r$; aqui $r_e$, para não confundir com a razão de frequências.
-:::
-
-### 2.2 Solução particular
+### 2.1 Solução particular
 
 Tentativa $u_p(t) = a_p\cos(\omega t)$:
 
@@ -316,7 +302,7 @@ $$
 a_p = \frac{f_o}{k - m\omega^2} = \frac{f_o}{k}\,\frac{1}{1 - (\omega/\omega_n)^2}
 $$
 
-- **Deslocamento pseudoestático** $\;u_{est} = f_o/k\;$ e **razão de frequências** $\;r = \omega/\omega_n$:
+- **Deslocamento pseudoestático** $\;u_{est} = f_o/k\;$ (o que a força $f_o$ causaria se aplicada estaticamente) e **razão de frequências** $\;r = \omega/\omega_n$:
 
 $$
 \boxed{u_p(t) = \frac{u_{est}}{1 - r^2}\cos(\omega t)},\qquad r \neq 1
@@ -324,19 +310,13 @@ $$
 
 ### Solução completa {.unlisted}
 
-:::: {.columns}
-
-::: {.column width="42%" .smaller-text}
-Complementar + particular:
+Complementar (Parte 1) + particular:
 
 $$
-\begin{aligned}
-u(t) = {} & a_1\cos(\omega_n t) + a_2\sin(\omega_n t) \\
-& + \frac{u_{est}}{1 - r^2}\cos(\omega t)
-\end{aligned}
+u(t) = a_1\cos(\omega_n t) + a_2\sin(\omega_n t) + \frac{u_{est}}{1 - r^2}\cos(\omega t)
 $$
 
-Com $u(0) = u_o$, $\dot u(0) = v_o$:
+Com $u(0) = u_o$ e $\dot u(0) = v_o$:
 
 $$
 a_1 = u_o - \frac{u_{est}}{1 - r^2},
@@ -346,85 +326,62 @@ $$
 
 - Duas frequências: $\omega_n$ (livre) e $\omega$ (forçada).
 - Sem amortecimento, a parcela livre **não desaparece**.
-:::
 
-::: {.column width="58%"}
-![](figures/composicao-nao-amortecida.svg){fig-alt="Soluções particular, complementar e completa para r = 0,45 com condições iniciais nulas."}
-:::
+### A soma, passo a passo {.unlisted}
 
-::::
+```{=html}
+<iframe src="animations/composicao.html" title="Solução completa sob força harmônica"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-### 2.3 Fator de amplificação dinâmica
+### 2.2 Fator de amplificação dinâmica
 
-:::: {.columns}
+Quantas vezes a amplitude dinâmica supera o deslocamento estático:
 
-::: {.column width="46%"}
 $$
 \boxed{A_d = \frac{a_p}{u_{est}} = \frac{1}{|1 - r^2|}}
 $$
 
-- $r \to 0$: $A_d \to 1$ (carga **lenta**, quase estática).
+- $r \to 0$: $A_d \to 1$ (força **lenta**, quase estática).
 - $r \to 1$: $A_d \to \infty$, a **ressonância**: $\omega = \omega_n$ é a **frequência ressonante**.
 - $r = \sqrt2$: $A_d = 1$; para $r > \sqrt2$, $A_d < 1$.
-- Para $r > 1$, a resposta tem sinal **oposto** ao da força.
-:::
+- Para $r > 1$, $1 - r^2 < 0$: a resposta tem sinal **oposto** ao da força (oposição de fase).
 
-::: {.column width="54%"}
-![](figures/amplificacao-nao-amortecida.svg){fig-alt="Fator de amplificação dinâmica 1/|1 − r²| versus r: 1 em r = 0, infinito em r = 1, 1 em r = √2."}
-:::
+### Varrendo a razão de frequências {.unlisted}
 
-::::
+```{=html}
+<iframe src="animations/varredura-r.html" title="Fator de amplificação dinâmica"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-### Ressonância ($r = 1$) {.unlisted}
+### 2.3 Ressonância ($r = 1$)
 
-:::: {.columns}
-
-::: {.column width="44%" .smaller-text}
-Com $\omega = \omega_n$, $\cos(\omega_n t)$ já resolve a homogênea: tenta-se
+Com $\omega = \omega_n$, $\cos(\omega_n t)$ já resolve a homogênea: tenta-se $\;u_p(t) = C\,t\sin(\omega_n t)$.
 
 $$
-u_p(t) = C\,t\sin(\omega_n t)
+\ddot u_p = 2C\omega_n\cos(\omega_n t) - C\omega_n^2\,t\sin(\omega_n t)
 $$
 
-$$
-\ddot u_p = 2C\omega_n\cos(\omega_n t) - C\omega_n^2 t\sin(\omega_n t)
-$$
-
-Substituindo em $m\ddot u + k u = f_o\cos(\omega_n t)$:
+Substituindo em $m\ddot u + k u = f_o\cos(\omega_n t)$, os termos em $t\sin$ se cancelam ($k = m\omega_n^2$):
 
 $$
 2mC\omega_n = f_o \;\rightarrow\; C = \frac{f_o}{2m\omega_n} = \frac{u_{est}\,\omega_n}{2}
-$$
-
-$$
-u_p(t) = \frac{u_{est}}{2}\,\omega_n t\,\sin(\omega_n t)
+\qquad\Rightarrow\qquad
+\boxed{u_p(t) = \frac{u_{est}}{2}\,\omega_n t\,\sin(\omega_n t)}
 $$
 
 A amplitude cresce **linearmente** com o tempo.
-:::
-
-::: {.column width="56%"}
-![](figures/ressonancia-nao-amortecida.svg){fig-alt="Resposta ressonante não amortecida: oscilação com envoltória que cresce linearmente com o tempo."}
-:::
-
-::::
 
 ::: aside
 Dedução complementar ao livro, que trata a ressonância como o caso em que a solução particular não existe.
 :::
 
-### 2.4 Batimento
+### A ressonância no tempo {.unlisted}
 
-Condições iniciais nulas ($u_o = v_o = 0$):
-
-$$
-u(t) = \frac{u_{est}}{1 - r^2}\big(\cos(\omega t) - \cos(\omega_n t)\big)
-= \frac{2u_{est}}{1 - r^2}\,\sin\!\Big(\frac{\omega_n - \omega}{2}t\Big)\sin\!\Big(\frac{\omega_n + \omega}{2}t\Big)
-$$
-
-![](figures/batimento.svg){fig-alt="Batimento: oscilação rápida modulada por uma envoltória senoidal lenta." width="54%" fig-align="center" .nostretch}
-
-- Com $\omega \approx \omega_n$: oscilação rápida ($\tfrac{\omega_n + \omega}{2}$) com envoltória lenta ($\tfrac{\omega_n - \omega}{2}$). É o **fenômeno de batimento**.
+```{=html}
+<iframe src="animations/ressonancia.html" title="Ressonância sem amortecimento"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
 ## 3 Vibração livre amortecida
 
@@ -1110,7 +1067,7 @@ Soriano, §3-7.3.2 e 3-7.3.3.
 | | Equação | Resultado-chave |
 |---|---|---|
 | 1. Livre, sem amortecimento | $m\ddot u + k u = 0$ | $\omega_n = \sqrt{k/m}$, $\;u = a\cos(\omega_n t - \phi)$ |
-| 2. Harmônica, sem amortecimento | $m\ddot u + k u = f_o\cos\omega t$ | $A_d = 1/\lvert 1 - r^2\rvert$, ressonância, batimento |
+| 2. Harmônica, sem amortecimento | $m\ddot u + k u = f_o\cos\omega t$ | $A_d = 1/\lvert 1 - r^2\rvert$, ressonância |
 | 3. Livre, amortecida | $m\ddot u + c\dot u + k u = 0$ | $\xi = c/(2m\omega_n)$, $\;\omega_a = \omega_n\sqrt{1 - \xi^2}$, $\;\delta \approx 2\pi\xi$ |
 | 4. Forçada, amortecida | $m\ddot u + c\dot u + k u = f(t)$ | $A_d = 1/\sqrt{(1 - r^2)^2 + (2r\xi)^2}$, Fourier, Duhamel, Newmark |
 

@@ -124,7 +124,7 @@ class Axes:
         out = (f'<path d="M{l} {t} V{t + h} H{l + w}" fill="none" stroke="{AXIS}" stroke-width="1.5"/>\n'
                + text(l + w / 2, t + h + 36, xlabel, 15, MUTED, "middle", 600)
                + f'<text transform="translate({l - 44} {t + h / 2}) rotate(-90)" text-anchor="middle" '
-                 f'font-size="15" font-weight="600" fill="{MUTED}">{ylabel}</text>\n')
+                 f'font-size="15" font-weight="600" fill="{MUTED}">{rich_svg(ylabel, 15)}</text>\n')
         if lowhigh:
             out += text(l, t + h + 18, "Baixa", 13, MUTED) + text(l + w, t + h + 18, "Alta", 13, MUTED, "end")
         return out

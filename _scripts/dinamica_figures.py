@@ -845,15 +845,94 @@ def free_response_animation():
                  "Resposta livre a cos(ω_n t − φ) com u_o, v_o, amplitude, ângulo de fase e período identificados, e o vetor girante", generator=GEN)
 
 
+def part2_animations():
+    """Composition of the complete solution, sweep of r, and resonance growth."""
+    D = 'class="draw"'
+    # 1) complete solution = particular + complementary
+    wn, r = 2 * PI, 0.45
+    w = r * wn
+    t = np.linspace(0, 4, 900)
+    part = 1 / (1 - r ** 2) * np.cos(w * t)
+    comp = -1 / (1 - r ** 2) * np.cos(wn * t)
+    ax = Axes(90, 40, 820, 300, xlim=(0, 4), ylim=(-2.8, 4.0))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t) / u_est", xticks=[1, 2, 3, 4]))
+    body += step(2, curve(ax, t, part, AMBER, 3, "8 5", D) + text(ax.l + 120, ax.t + 6, "particular: frequência ω da força", 15, AMBER, weight=700))
+    body += step(3, curve(ax, t, comp, TEAL, 3, "3 4", D) + text(ax.l + 120, ax.t + 26, "complementar: frequência ω_n do sistema", 15, TEAL, weight=700))
+    body += step(4, curve(ax, t, part + comp, BLUE, 4, None, D) + text(ax.l + 120, ax.t + 46, "completa = particular + complementar", 15, BLUE, weight=700))
+    steps = [
+        ("Condições iniciais nulas", "u_o = v_o = 0 e r = ω/ω_n = 0,45. A resposta é a soma de duas parcelas."),
+        ("Solução particular", "u_p = u_est cos(ωt)/(1 − r²): oscila com a frequência da força, com amplitude constante."),
+        ("Solução complementar", "a_1 cos(ω_n t), com a_1 = −u_est/(1 − r²) para anular u(0): oscila com a frequência natural."),
+        ("Solução completa", "A soma das duas: sem amortecimento, a parcela livre nunca desaparece e a resposta não é periódica simples."),
+    ]
+    stepper_page(ANIM / "composicao.html", "Solução completa sob força harmônica", "0 0 1000 400", body, steps,
+                 "Solução particular, complementar e completa sob força harmônica sem amortecimento", generator=GEN)
+
+    # 2) sweep of the frequency ratio
+    left = Axes(80, 50, 340, 290, xlim=(0, 2.5), ylim=(0, 8))
+    right = Axes(560, 50, 380, 290, xlim=(0, 3), ylim=(-8, 8))
+    rr = np.linspace(0, 2.5, 800)
+    base = left.frame("r = ω / ω_n", "A_d", lowhigh=False) + left.ticks([0, 0.5, 1, 1.5, 2, 2.5], [0, 2, 4, 6, 8])
+    for seg in (rr < 0.995, rr > 1.005):
+        base += f'<path clip-path="url(#cl)" d="{left.polyline(rr[seg], np.minimum(np.abs(1 / (1 - rr[seg] ** 2)), 9))}" fill="none" stroke="{MUTED}" stroke-width="2.5"/>'
+    base += hline(left, 1) + vline(left, 1, RED)
+    x = np.linspace(0, 3, 600)
+    base += zero_axes(right, "ω t / 2π (ciclos da força)", "", xticks=[1, 2, 3], yticks=[-8, -4, 4, 8])
+    base += curve(right, x, np.cos(2 * PI * x), INK, 2, "6 5")
+    base += text(right.l, right.t + right.h + 56, "— — força f/f_o    —— resposta u_p/u_est", 14, MUTED, weight=600)
+    body = f'<defs><clipPath id="cl"><rect x="{left.l}" y="{left.t}" width="{left.w}" height="{left.h}"/></clipPath></defs>' + step(1, base)
+    rs = [0.3, 0.8, 0.93, 1.2, 2.0]
+    for k, rv in enumerate(rs):
+        A = 1 / (1 - rv ** 2)
+        mx, my = left.px(rv, min(abs(A), 7.9))
+        inner = (f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="{BLUE}" stroke="#fff" stroke-width="2"/>'
+                 + text(mx + (-12 if rv < 1 else 12), my - 10, f"r = {str(rv).replace('.', ',')}", 15, BLUE, "end" if rv < 1 else "start", 700)
+                 + curve(right, x, A * np.cos(2 * PI * x), BLUE, 3.5, None, D)
+                 + text(right.l + right.w, right.t - 18, f"A_d = {abs(A):.2f}".replace(".", ","), 16, BLUE, "end", 800))
+        body += step(k + 2, inner, until=k + 2 if k < len(rs) - 1 else None)
+    body += step(len(rs) + 2, text(left.px(0.35, 0)[0], left.px(0, 1.6)[1], "quase estático", 13, TEAL, "middle", 700)
+                 + text(left.px(1, 0)[0] + 6, left.t + 14, "ressonância", 13, RED, "start", 700)
+                 + text(left.px(2.05, 0)[0], left.px(0, 1.6)[1], "oposição de fase", 13, PURPLE, "middle", 700))
+    steps = [
+        ("Variando a frequência da força", "À esquerda, A_d = 1/|1 − r²|; à direita, a força e a resposta em regime, normalizadas."),
+        ("r = 0,3: força lenta", "A_d ≈ 1,1: a resposta acompanha a força, em fase, quase como um carregamento estático."),
+        ("r = 0,8", "A amplificação cresce: A_d ≈ 2,8, ainda em fase com a força."),
+        ("r = 0,93: perto da ressonância", "A_d ≈ 7,4: pequenas forças produzem grandes deslocamentos."),
+        ("r = 1,2: acima da ressonância", "A resposta inverte de sinal: está em oposição de fase com a força (1 − r² &lt; 0)."),
+        ("r = 2: força rápida", "A_d ≈ 0,33: a massa não consegue acompanhar a força; os deslocamentos são pequenos."),
+        ("Três regimes", "Abaixo, perto e acima de ω_n: quase estático, ressonância e oposição de fase."),
+    ]
+    stepper_page(ANIM / "varredura-r.html", "Fator de amplificação dinâmica", "0 0 1000 400", body, steps,
+                 "Fator de amplificação versus razão de frequências com marcador móvel e a resposta correspondente comparada à força", generator=GEN)
+
+    # 3) resonance growth
+    t = np.linspace(0, 5, 1500)
+    u = 0.5 * wn * t * np.sin(wn * t)
+    ax = Axes(90, 40, 820, 300, xlim=(0, 5), ylim=(-17, 21))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t) / u_est", xticks=[1, 2, 3, 4, 5], yticks=[-15, 15]))
+    for k, T in enumerate((1, 2, 3, 5)):
+        msk = t <= T
+        body += step(k + 2, curve(ax, t[msk], u[msk], BLUE, 2.8, None, D), until=k + 2 if T < 5 else None)
+    body += step(6, curve(ax, t, 0.5 * wn * t, RED, 2.5, "8 5", D) + curve(ax, t, -0.5 * wn * t, RED, 2.5, "8 5", D)
+                 + text(ax.l + 120, ax.t + 6, "envoltória ± (u_est/2) ω_n t", 16, RED, weight=700))
+    steps = [
+        ("Força na frequência natural", "ω = ω_n, condições iniciais nulas: u_p = (u_est/2) ω_n t sin(ω_n t)."),
+        ("1º ciclo", "A amplitude já supera o deslocamento estático."),
+        ("2 ciclos", "A cada ciclo, a força injeta energia no momento certo: a amplitude cresce."),
+        ("3 ciclos", "O crescimento é linear no tempo: cerca de π u_est por ciclo."),
+        ("5 ciclos", "Sem amortecimento, nada limita esse crescimento."),
+        ("Envoltória linear", "A envoltória ± (u_est/2) ω_n t cresce sem limite. Na Parte 4, o amortecimento a limita em u_est/(2ξ)."),
+    ]
+    stepper_page(ANIM / "ressonancia.html", "Ressonância sem amortecimento", "0 0 1000 400", body, steps,
+                 "Resposta ressonante sem amortecimento crescendo ciclo a ciclo com envoltória linear", generator=GEN)
+
+
 if __name__ == "__main__":
     model_figures()
     frame_animation()
     free_response_animation()
     normalized_derivatives()
-    composition_undamped()
-    amplification_undamped()
-    beating()
-    resonance_undamped()
+    part2_animations()
     damping_cases()
     underdamped_envelope()
     log_decrement()
