@@ -300,8 +300,80 @@ def frequency_response_animation():
                  "Amplitude do último andar sob força harmônica no topo em função da frequência, como soma das contribuições modais", generator=GEN)
 
 
+def equilibrium_animation():
+    """Newton's second law floor by floor, building each row of M d̈ + K d = f."""
+    yc, mw = 95, 64
+    wall = 160
+    lefts = [300, 500, 700]
+    top = f'<rect x="{wall - 14}" y="{yc - 45}" width="14" height="90" fill="#c9ced8"/>'
+    prev = wall
+    for i in range(3):
+        b = lefts[i]
+        top += f'<path d="{spring_h(prev, b, yc)}" fill="none" stroke="{BLUE}" stroke-width="2.4"/>'
+        top += text((prev + b) / 2, yc - 22, f"k_{i + 1}", 16, BLUE, "middle", 800)
+        top += (f'<rect id="m{i}" x="{b}" y="{yc - 30}" width="{mw}" height="60" rx="5" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.2"/>'
+                + text(b + mw / 2, yc + 6, f"m_{i + 1}", 17, PURPLE, "middle", 800)
+                + f'<path d="M{b + 14} {yc - 46} H{b + 52}" stroke="{INK}" stroke-width="2" marker-end="url(#ar)"/>'
+                + text(b + 32, yc - 54, f"d_{i + 1}", 15, INK, "middle", 700)
+                + f'<path d="M{b + mw / 2} {yc + 40} V{yc + 66}" stroke="{RED}" stroke-width="0"/>')
+        prev = b + mw
+    top += f'<line x1="{wall}" y1="{yc + 34}" x2="{lefts[2] + mw + 30}" y2="{yc + 34}" stroke="{AXIS}" stroke-width="2"/>'
+    for i in range(3):
+        top += (f'<path d="M{lefts[i] + mw + 4} {yc} H{lefts[i] + mw + 2}" stroke="none"/>')
+    body = step(1, top)
+
+    # free-body diagram area
+    cx, cy = 500, 225
+
+    def fbd(i):
+        left_lab = "k_1 d_1" if i == 0 else f"k_{i + 1} (d_{i + 1} − d_{i})"
+        right_lab = None if i == 2 else f"k_{i + 2} (d_{i + 2} − d_{i + 1})"
+        hl = (f'<rect x="{lefts[i] - 10}" y="{yc - 70}" width="{mw + 20}" height="112" rx="8" fill="{AMBER}" fill-opacity="0.18"/>'
+              + f'<path d="M{lefts[i] + mw / 2} {yc + 44} L{cx} {cy - 44}" stroke="{AMBER}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/>')
+        g = (f'<rect x="{cx - 36}" y="{cy - 30}" width="72" height="60" rx="5" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.2"/>'
+             + text(cx, cy + 6, f"m_{i + 1}", 17, PURPLE, "middle", 800)
+             + f'<path d="M{cx - 38} {cy - 10} H{cx - 150}" stroke="{BLUE}" stroke-width="3" marker-end="url(#ar)"/>'
+             + text(cx - 156, cy - 4, left_lab, 16, BLUE, "end", 800)
+             + f'<path d="M{cx - 14} {cy - 34} V{cy - 34} M{cx - 18} {cy + 46} H{cx + 40}" stroke="{RED}" stroke-width="3" marker-end="url(#ar)"/>'
+             + text(cx + 46, cy + 52, f"f_{i + 1}(t)", 16, RED, "start", 800))
+        if right_lab:
+            g += (f'<path d="M{cx + 38} {cy - 10} H{cx + 150}" stroke="{TEAL}" stroke-width="3" marker-end="url(#ar)"/>'
+                  + text(cx + 156, cy - 4, right_lab, 16, TEAL, "start", 800))
+        return hl + g
+
+    rows = [
+        "m_1 d̈_1 + (k_1 + k_2) d_1 − k_2 d_2 = f_1(t)",
+        "m_2 d̈_2 − k_2 d_1 + (k_2 + k_3) d_2 − k_3 d_3 = f_2(t)",
+        "m_3 d̈_3 − k_3 d_2 + k_3 d_3 = f_3(t)",
+    ]
+    newton = [
+        "m_1 d̈_1 = f_1 − k_1 d_1 + k_2 (d_2 − d_1)",
+        "m_2 d̈_2 = f_2 − k_2 (d_2 − d_1) + k_3 (d_3 − d_2)",
+        "m_3 d̈_3 = f_3 − k_3 (d_3 − d_2)",
+    ]
+    for i in range(3):
+        y = 336 + 26 * i
+        cur = (fbd(i)
+               + text(500, 312, "Σ F = m d̈:   " + newton[i], 16, INK, "middle", 700))
+        body += step(i + 2, cur, until=i + 2)
+        body += step(i + 2, text(500, y + 20, rows[i], 17, [BLUE, AMBER, RED][i], "middle", 800))
+    body += step(5, f'<rect x="250" y="{cx - 470 + 90}" width="0" height="0"/>'
+                 + text(500, 250, "M d̈ + K d = f(t)", 26, INK, "middle", 800)
+                 + text(500, 282, "M = diag(m_1, m_2, m_3)   ·   K tridiagonal (montada no slide seguinte)", 15, MUTED, "middle", 600))
+    steps = [
+        ("O modelo", "Três massas ligadas por molas. Cada mola k_i liga o andar i ao andar de baixo (k_1 liga o 1º andar à base)."),
+        ("Andar 1", "A mola k_1 se alonga d_1 e puxa a massa para trás; a mola k_2 se alonga d_2 − d_1 e puxa para frente. Isolando os termos em d: 1ª linha."),
+        ("Andar 2", "Mola de baixo: k_2 (d_2 − d_1) para trás. Mola de cima: k_3 (d_3 − d_2) para frente. 2ª linha: d_1, d_2 e d_3 aparecem juntos."),
+        ("Andar 3", "Só há a mola de baixo, k_3 (d_3 − d_2), puxando para trás. 3ª linha."),
+        ("Forma matricial", "As três linhas formam M d̈ + K d = f(t). As equações estão acopladas pelos termos −k_i fora da diagonal."),
+    ]
+    stepper_page(ANIM / "equilibrio.html", "Equilíbrio de cada andar", "0 0 1000 420", ARROW + body, steps,
+                 "Diagrama de corpo livre de cada andar e a linha correspondente da equação de movimento", interval=4200, generator=GEN)
+
+
 if __name__ == "__main__":
     frame_to_model()
+    equilibrium_animation()
     assembly()
     modes_animation()
     superposition_animation()
