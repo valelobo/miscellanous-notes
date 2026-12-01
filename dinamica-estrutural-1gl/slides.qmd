@@ -81,7 +81,7 @@ Cada parte da apresentação é a **mesma equação** com alguns termos anulados
 | **4** Forçada amortecida | $c$ | harmônica, periódica, aperiódica | $m\ddot u + c\dot u + k u = f(t)$ |
 :::
 
-Começamos pelo caso mais simples: $c = 0$ e $f = 0$.
+Começa-se pelo caso mais simples: $c = 0$ e $f = 0$.
 
 ### 1.4 Solução exponencial
 
@@ -89,7 +89,7 @@ $$
 m\ddot u + k u = 0
 $$
 
-- Procuramos uma função cujas derivadas sejam **proporcionais a ela mesma**: $\;u(t) = e^{\lambda t}$, com $\dot u = \lambda e^{\lambda t}$ e $\ddot u = \lambda^2 e^{\lambda t}$.
+- Procura-se uma função cujas derivadas sejam **proporcionais a ela mesma**: $\;u(t) = e^{\lambda t}$, com $\dot u = \lambda e^{\lambda t}$ e $\ddot u = \lambda^2 e^{\lambda t}$.
 - Substituindo: $\;(m\lambda^2 + k)\,e^{\lambda t} = 0 \;\rightarrow\; m\lambda^2 + k = 0$ (**equação característica**).
 
 $$

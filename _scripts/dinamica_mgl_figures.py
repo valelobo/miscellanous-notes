@@ -120,7 +120,7 @@ def frame_to_model():
         yt = y0 - (i + 1) * 80
         xe = x0 + 150 + 22 + sway[i]
         arrows += (f'<path d="M{xe + 26:.1f} {yt} H{xe + 70:.1f}" stroke="{INK}" stroke-width="2.4" marker-end="url(#ar)" fill="none"/>'
-                   + text(xe + 76, yt + 5, f"d_{i + 1}(t)", 16, INK, weight=800))
+                   + text(xe + 76, yt + 5, f"u_{i + 1}(t)", 16, INK, weight=800))
     body += step(2, dfm + arrows)
     body += step(3, "".join(text(x0 - 14, y0 - i * 80 - 34, f"k_{i + 1}", 16, BLUE, "end", 800) for i in range(3))
                  + text(x0 + 75, y0 + 34, "rigidez do andar: k_i = Σ 12EI/h³", 14, BLUE, "middle", 700))
@@ -136,14 +136,14 @@ def frame_to_model():
         ch += (f'<rect x="{b}" y="{yc - 28}" width="{mw}" height="56" rx="5" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.2"/>'
                + text(b + mw / 2, yc + 6, f"m_{i + 1}", 16, PURPLE, "middle", 800)
                + f'<path d="M{b + 10} {yc - 44} H{b + 46}" stroke="{INK}" stroke-width="2" marker-end="url(#ar)"/>'
-               + text(b + 28, yc - 52, f"d_{i + 1}", 14, INK, "middle", 700))
+               + text(b + 28, yc - 52, f"u_{i + 1}", 14, INK, "middle", 700))
         prev = b + mw
     ch += f'<line x1="{cx}" y1="{yc + 34}" x2="{lefts[2] + mw + 10}" y2="{yc + 34}" stroke="{AXIS}" stroke-width="2"/>'
     body += step(4, f'<path d="M440 {y0 - 140} H530" stroke="{MUTED}" stroke-width="3" marker-end="url(#ar)"/>'
                  + text(485, y0 - 152, "≡", 22, MUTED, "middle", 700) + ch)
     steps = [
         ("Um pórtico plano de três andares", "Vigas (lajes) rígidas concentram as massas m_1, m_2, m_3; colunas sem massa e inextensíveis."),
-        ("Três graus de liberdade", "Com as vigas rígidas, cada andar só se desloca lateralmente: d_1, d_2, d_3."),
+        ("Três graus de liberdade", "Com as vigas rígidas, cada andar só se desloca lateralmente: u_1, u_2, u_3."),
         ("Rigidez de cada andar", "As colunas de um andar trabalham em paralelo: k_i = Σ 12EI/h³ (colunas biengastadas)."),
         ("O modelo de vários graus de liberdade", "Massas em série ligadas por molas: cada mola k_i liga o andar i ao andar de baixo."),
     ]
@@ -185,7 +185,7 @@ def assembly():
         body += step(k + 2, highlight_story(i) + matrix(dict(e), hl), until=k + 2 if k < 2 else None)
     body += step(5, text(gx + 1.5 * cw, gy + 3 * chh + 50, "simétrica, banda tridiagonal", 16, PURPLE, "middle", 700))
     steps = [
-        ("Matriz de rigidez", "k_ij = força no andar i quando só o andar j se desloca de 1. Montamos K andar por andar."),
+        ("Matriz de rigidez", "k_ij = força no andar i quando só o andar j se desloca de 1. K é montada andar por andar."),
         ("Andar 1", "A mola k_1 liga o andar 1 à base (fixa): contribui só com k_1 na posição (1,1)."),
         ("Andar 2", "A mola k_2 liga os andares 1 e 2: contribui com [k_2 −k_2; −k_2 k_2] nas linhas e colunas 1 e 2."),
         ("Andar 3", "A mola k_3 liga os andares 2 e 3: mesma contribuição nas linhas e colunas 2 e 3."),
@@ -228,45 +228,59 @@ def superposition_animation():
         qi = q0[i] * np.exp(-xi * W[i] * t) * (np.cos(wa * t) + xi / math.sqrt(1 - xi ** 2) * np.sin(wa * t))
         contrib.append(PHI[2, i] * qi)
     ax = Axes(90, 60, 820, 280, xlim=(0, 3 * T1), ylim=(-1.15, 1.6))
-    body = step(1, zero_axes(ax, "t / T_1", "d_3(t) / d_3(0)", xticks=[T1, 2 * T1, 3 * T1], yticks=[-1, 1])
+    body = step(1, zero_axes(ax, "t / T_1", "u_3(t) / u_3(0)", xticks=[T1, 2 * T1, 3 * T1], yticks=[-1, 1])
                 .replace(f">{T1:g}<", ">1<").replace(f">{2 * T1:g}<", ">2<").replace(f">{3 * T1:g}<", ">3<"))
     for i in range(3):
         body += step(i + 2, curve(ax, t, contrib[i], MODE_COL[i], 2.4, None, D)
-                     + text(ax.l + 170 + 210 * i, ax.t - 22, f"modo {i + 1}: φ_(3{i + 1}) d̃_{i + 1}(t)", 15, MODE_COL[i], weight=800))
-    body += step(5, curve(ax, t, sum(contrib), INK, 3.6, None, D) + text(ax.l + ax.w, ax.t + 6, "soma = d_3(t)", 16, INK, "end", 800))
+                     + text(ax.l + 170 + 210 * i, ax.t - 22, f"modo {i + 1}: φ_(3{i + 1}) ũ_{i + 1}(t)", 15, MODE_COL[i], weight=800))
+    body += step(5, curve(ax, t, sum(contrib), INK, 3.6, None, D) + text(ax.l + ax.w, ax.t + 6, "soma = u_3(t)", 16, INK, "end", 800))
     shares = ", ".join(f"{100 * abs(PHI[2, i] * q0[i]) / sum(abs(PHI[2, j] * q0[j]) for j in range(3)):.0f}%" for i in range(3))
     steps = [
-        ("Vibração livre a partir de uma deformada", "Condição inicial d(0) = (0,35; 0,70; 1,00) d_3(0) e velocidade nula; ξ = 0,03 em todos os modos."),
-        ("Modo 1", "Cada coordenada modal d̃_j(t) é a resposta de um oscilador de 1 grau de liberdade (Parte 3 da apresentação anterior)."),
+        ("Vibração livre a partir de uma deformada", "Condição inicial u(0) = (0,35; 0,70; 1,00) u_3(0) e velocidade nula; ξ = 0,03 em todos os modos."),
+        ("Modo 1", "Cada coordenada modal ũ_j(t) é a resposta de um oscilador de 1 grau de liberdade (Parte 3 da apresentação anterior)."),
         ("Modo 2", "Frequência maior e contribuição bem menor: a deformada inicial se parece pouco com o modo 2."),
         ("Modo 3", "Contribuição muito pequena e decaimento mais rápido (mesmo ξ, ω maior)."),
-        ("Superposição", f"d_3(t) = Σ φ_(3j) d̃_j(t). Participação inicial no topo: {shares} — poucos modos bastam."),
+        ("Superposição", f"u_3(t) = Σ φ_(3j) ũ_j(t). Participação inicial no topo: {shares} — poucos modos bastam."),
     ]
     stepper_page(ANIM / "superposicao.html", "Superposição modal", "0 0 1000 400", body, steps,
                  "Resposta do último andar como soma das contribuições dos três modos", generator=GEN)
 
 
 def rayleigh_figure():
-    xi1 = xi3 = 0.05
+    xi = 0.05
     w1, w3 = W[0], W[2]
     A = np.array([[1 / (2 * w1), w1 / 2], [1 / (2 * w3), w3 / 2]])
-    a0, a1 = np.linalg.solve(A, [xi1, xi3])
-    w = np.linspace(0.15, 2.2, 600)
-    ax = Axes(90, 30, 620, 290, xlim=(0, 2.2), ylim=(0, 0.12))
-    b = ax.frame("ω √(m/k)", "ξ", lowhigh=False) + ax.ticks([0, 0.5, 1, 1.5, 2], [0, 0.04, 0.08, 0.12], "{:g}", "{:.2f}")
-    b += curve(ax, w, a0 / (2 * w), AMBER, 2.4, "8 5") + curve(ax, w, a1 * w / 2, TEAL, 2.4, "3 4")
-    b += curve(ax, w, a0 / (2 * w) + a1 * w / 2, BLUE, 3.5)
-    for i in range(3):
-        x, y = ax.px(W[i], a0 / (2 * W[i]) + a1 * W[i] / 2)
-        b += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{MODE_COL[i]}" stroke="#fff" stroke-width="1.5"/>'
-        b += text(x, y - 12, f"ω_{i + 1}", 14, MODE_COL[i], "middle", 800)
-    b += hline(ax, 0.05)
-    b += (f'<line x1="740" y1="60" x2="770" y2="60" stroke="{AMBER}" stroke-width="2.4" stroke-dasharray="8 5"/>' + text(778, 65, "α/(2ω): parcela de M", 14)
-          + f'<line x1="740" y1="84" x2="770" y2="84" stroke="{TEAL}" stroke-width="2.4" stroke-dasharray="3 4"/>' + text(778, 89, "βω/2: parcela de K", 14)
-          + f'<line x1="740" y1="108" x2="770" y2="108" stroke="{BLUE}" stroke-width="3.5"/>' + text(778, 113, "ξ(ω) total", 14))
-    write("rayleigh", 1020, 360, b)
+    a0, a1 = np.linalg.solve(A, [xi, xi])
+    w = np.linspace(0.12, 2.2, 600)
+    ax = Axes(90, 50, 820, 290, xlim=(0, 2.2), ylim=(0, 0.20))
+    base = ax.frame("ω √(m/k)", "ξ", lowhigh=False) + ax.ticks([0, 0.5, 1, 1.5, 2], [0, 0.05, 0.1, 0.15], "{:g}", "{:.2f}")
+    for j in range(3):
+        base += vline(ax, W[j], MODE_COL[j], "3 4", 1.2) + text(ax.px(W[j], 0)[0], ax.t - 8, f"ω_{j + 1}", 14, MODE_COL[j], "middle", 800)
+    clip = f'<defs><clipPath id="cl"><rect x="{ax.l}" y="{ax.t}" width="{ax.w}" height="{ax.h}"/></clipPath></defs>'
+    body = clip + step(1, base)
+    cl = 'clip-path="url(#cl)"'
+    body += step(2, hline(ax, xi, INK) + text(ax.l + ax.w, ax.t + 100, "- - - ξ desejado = 0,05 nos modos 1 e 3", 14, INK, "end", 700, extra='paint-order="stroke" stroke="#fff" stroke-width="5"')
+                 + "".join(f'<circle cx="{ax.px(W[j], xi)[0]:.1f}" cy="{ax.px(0, xi)[1]:.1f}" r="7" fill="none" stroke="{MODE_COL[j]}" stroke-width="2.5"/>' for j in (0, 2)))
+    body += step(3, curve(ax, w, a0 / (2 * w), AMBER, 2.6, "8 5", f"{D} {cl}") + text(ax.l + ax.w - 4, ax.t + 30, "α/(2ω): parcela de M, amortece os modos baixos", 15, AMBER, "end", 700, extra='paint-order="stroke" stroke="#fff" stroke-width="5"'))
+    body += step(4, curve(ax, w, a1 * w / 2, TEAL, 2.6, "3 4", D) + text(ax.l + ax.w, ax.t + 50, "βω/2: parcela de K, amortece os modos altos", 15, TEAL, "end", 700, extra='paint-order="stroke" stroke="#fff" stroke-width="5"'))
+    body += step(5, curve(ax, w, a0 / (2 * w) + a1 * w / 2, BLUE, 3.6, None, f"{D} {cl}") + text(ax.l + ax.w, ax.t + 70, "ξ(ω) = α/(2ω) + βω/2", 15, BLUE, "end", 800, extra='paint-order="stroke" stroke="#fff" stroke-width="5"'))
+    pts = ""
+    for j in range(3):
+        xj = a0 / (2 * W[j]) + a1 * W[j] / 2
+        x, y = ax.px(W[j], xj)
+        pts += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{MODE_COL[j]}" stroke="#fff" stroke-width="2"/>' + text(x + 10, y - 12, f"ξ_{j + 1} = {br(xj, 3)}", 14, MODE_COL[j], weight=800, extra='paint-order="stroke" stroke="#fff" stroke-width="5"')
+    body += step(6, pts)
+    steps = [
+        ("ξ em função da frequência", "Com C = αM + βK, cada modo tem ξ_j = α/(2ω_j) + βω_j/2. Pórtico de 3 andares: ω_1, ω_2, ω_3."),
+        ("Duas condições", "Fixa-se ξ = 0,05 no 1º e no 3º modo: duas equações para α e β."),
+        ("Parcela de massa", "α/(2ω) decresce com a frequência: o termo αM amortece sobretudo os modos baixos."),
+        ("Parcela de rigidez", "βω/2 cresce com a frequência: o termo βK amortece sobretudo os modos altos."),
+        ("A soma", "A curva total passa exatamente pelos dois valores fixados."),
+        ("Os três modos", "Entre os modos fixados, ξ fica menor (ξ_2 &lt; 0,05); acima deles, cresceria. Por isso fixa-se ξ no 1º e no mais alto modo relevante."),
+    ]
+    stepper_page(ANIM / "rayleigh.html", "Amortecimento de Rayleigh", "0 0 1000 400", body, steps,
+                 "Razão de amortecimento de Rayleigh em função da frequência: parcela de massa, parcela de rigidez, soma e valores nos três modos", generator=GEN)
     return a0, a1
-
 
 def frequency_response_animation():
     """Amplitude of the top floor under f_o cos(ωt) at the top, built mode by mode."""
@@ -275,7 +289,7 @@ def frequency_response_animation():
     H = [PHI[2, j] ** 2 / (W[j] ** 2 - w ** 2 + 2j * xi * W[j] * w) for j in range(3)]
     ax = Axes(90, 60, 820, 280, xlim=(0, 2.2), ylim=(-1.6, 1.75))   # y = log10(|d_3| k / f_o)
     lg = lambda v: np.log10(np.maximum(np.abs(v), 1e-3))
-    base = ax.frame("ω √(m/k)", "|d_3| k / f_o", lowhigh=False) + ax.ticks([0, 0.5, 1, 1.5, 2], [])
+    base = ax.frame("ω √(m/k)", "|u_3| k / f_o", lowhigh=False) + ax.ticks([0, 0.5, 1, 1.5, 2], [])
     for v, lab in [(-1, "0,1"), (0, "1"), (1, "10")]:
         _, y = ax.px(0, v)
         base += f'<line x1="{ax.l - 5}" y1="{y:.1f}" x2="{ax.l + ax.w}" y2="{y:.1f}" stroke="{GRID}"/>' + text(ax.l - 9, y + 4, lab, 12, MUTED, "end")
@@ -294,14 +308,14 @@ def frequency_response_animation():
         ("Contribuição do modo 2", "Pico em ω_2, bem menor: o fator de participação φ_32 f_o e a rigidez modal ω_2² são diferentes."),
         ("Contribuição do modo 3", "Pico em ω_3, ainda menor."),
         ("Resposta total", "A soma das contribuições modais: três ressonâncias, uma em cada frequência natural."),
-        ("Limite estático", "Para ω → 0 a soma recupera K⁻¹f_o: d_3 = 3 f_o/k (as três molas em série)."),
+        ("Limite estático", "Para ω → 0 a soma recupera K⁻¹f_o: u_3 = 3 f_o/k (as três molas em série)."),
     ]
     stepper_page(ANIM / "resposta-frequencia.html", "Resposta em frequência por superposição modal", "0 0 1000 400", body, steps,
                  "Amplitude do último andar sob força harmônica no topo em função da frequência, como soma das contribuições modais", generator=GEN)
 
 
 def equilibrium_animation():
-    """Newton's second law floor by floor, building each row of M d̈ + K d = f."""
+    """Newton's second law floor by floor, building each row of M ü + K u = f."""
     yc, mw = 95, 64
     wall = 160
     lefts = [300, 500, 700]
@@ -314,7 +328,7 @@ def equilibrium_animation():
         top += (f'<rect id="m{i}" x="{b}" y="{yc - 30}" width="{mw}" height="60" rx="5" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.2"/>'
                 + text(b + mw / 2, yc + 6, f"m_{i + 1}", 17, PURPLE, "middle", 800)
                 + f'<path d="M{b + 14} {yc - 46} H{b + 52}" stroke="{INK}" stroke-width="2" marker-end="url(#ar)"/>'
-                + text(b + 32, yc - 54, f"d_{i + 1}", 15, INK, "middle", 700)
+                + text(b + 32, yc - 54, f"u_{i + 1}", 15, INK, "middle", 700)
                 + f'<path d="M{b + mw / 2} {yc + 40} V{yc + 66}" stroke="{RED}" stroke-width="0"/>')
         prev = b + mw
     top += f'<line x1="{wall}" y1="{yc + 34}" x2="{lefts[2] + mw + 30}" y2="{yc + 34}" stroke="{AXIS}" stroke-width="2"/>'
@@ -326,8 +340,8 @@ def equilibrium_animation():
     cx, cy = 500, 225
 
     def fbd(i):
-        left_lab = "k_1 d_1" if i == 0 else f"k_{i + 1} (d_{i + 1} − d_{i})"
-        right_lab = None if i == 2 else f"k_{i + 2} (d_{i + 2} − d_{i + 1})"
+        left_lab = "k_1 u_1" if i == 0 else f"k_{i + 1} (u_{i + 1} − u_{i})"
+        right_lab = None if i == 2 else f"k_{i + 2} (u_{i + 2} − u_{i + 1})"
         hl = (f'<rect x="{lefts[i] - 10}" y="{yc - 70}" width="{mw + 20}" height="112" rx="8" fill="{AMBER}" fill-opacity="0.18"/>'
               + f'<path d="M{lefts[i] + mw / 2} {yc + 44} L{cx} {cy - 44}" stroke="{AMBER}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/>')
         g = (f'<rect x="{cx - 36}" y="{cy - 30}" width="72" height="60" rx="5" fill="{PURPLE}" fill-opacity="0.15" stroke="{PURPLE}" stroke-width="2.2"/>'
@@ -342,30 +356,30 @@ def equilibrium_animation():
         return hl + g
 
     rows = [
-        "m_1 d̈_1 + (k_1 + k_2) d_1 − k_2 d_2 = f_1(t)",
-        "m_2 d̈_2 − k_2 d_1 + (k_2 + k_3) d_2 − k_3 d_3 = f_2(t)",
-        "m_3 d̈_3 − k_3 d_2 + k_3 d_3 = f_3(t)",
+        "m_1 ü_1 + (k_1 + k_2) u_1 − k_2 u_2 = f_1(t)",
+        "m_2 ü_2 − k_2 u_1 + (k_2 + k_3) u_2 − k_3 u_3 = f_2(t)",
+        "m_3 ü_3 − k_3 u_2 + k_3 u_3 = f_3(t)",
     ]
     newton = [
-        "m_1 d̈_1 = f_1 − k_1 d_1 + k_2 (d_2 − d_1)",
-        "m_2 d̈_2 = f_2 − k_2 (d_2 − d_1) + k_3 (d_3 − d_2)",
-        "m_3 d̈_3 = f_3 − k_3 (d_3 − d_2)",
+        "m_1 ü_1 = f_1 − k_1 u_1 + k_2 (u_2 − u_1)",
+        "m_2 ü_2 = f_2 − k_2 (u_2 − u_1) + k_3 (u_3 − u_2)",
+        "m_3 ü_3 = f_3 − k_3 (u_3 − u_2)",
     ]
     for i in range(3):
         y = 336 + 26 * i
         cur = (fbd(i)
-               + text(500, 312, "Σ F = m d̈:   " + newton[i], 16, INK, "middle", 700))
+               + text(500, 312, "Σ F = m ü:   " + newton[i], 16, INK, "middle", 700))
         body += step(i + 2, cur, until=i + 2)
         body += step(i + 2, text(500, y + 20, rows[i], 17, [BLUE, AMBER, RED][i], "middle", 800))
     body += step(5, f'<rect x="250" y="{cx - 470 + 90}" width="0" height="0"/>'
-                 + text(500, 250, "M d̈ + K d = f(t)", 26, INK, "middle", 800)
+                 + text(500, 250, "M ü + K u = f(t)", 26, INK, "middle", 800)
                  + text(500, 282, "M = diag(m_1, m_2, m_3)   ·   K tridiagonal (montada no slide seguinte)", 15, MUTED, "middle", 600))
     steps = [
         ("O modelo", "Três massas ligadas por molas. Cada mola k_i liga o andar i ao andar de baixo (k_1 liga o 1º andar à base)."),
-        ("Andar 1", "A mola k_1 se alonga d_1 e puxa a massa para trás; a mola k_2 se alonga d_2 − d_1 e puxa para frente. Isolando os termos em d: 1ª linha."),
-        ("Andar 2", "Mola de baixo: k_2 (d_2 − d_1) para trás. Mola de cima: k_3 (d_3 − d_2) para frente. 2ª linha: d_1, d_2 e d_3 aparecem juntos."),
-        ("Andar 3", "Só há a mola de baixo, k_3 (d_3 − d_2), puxando para trás. 3ª linha."),
-        ("Forma matricial", "As três linhas formam M d̈ + K d = f(t). As equações estão acopladas pelos termos −k_i fora da diagonal."),
+        ("Andar 1", "A mola k_1 se alonga u_1 e puxa a massa para trás; a mola k_2 se alonga u_2 − u_1 e puxa para frente. Isolando os termos em u: 1ª linha."),
+        ("Andar 2", "Mola de baixo: k_2 (u_2 − u_1) para trás. Mola de cima: k_3 (u_3 − u_2) para frente. 2ª linha: u_1, u_2 e u_3 aparecem juntos."),
+        ("Andar 3", "Só há a mola de baixo, k_3 (u_3 − u_2), puxando para trás. 3ª linha."),
+        ("Forma matricial", "As três linhas formam M ü + K u = f(t). As equações estão acopladas pelos termos −k_i fora da diagonal."),
     ]
     stepper_page(ANIM / "equilibrio.html", "Equilíbrio de cada andar", "0 0 1000 420", ARROW + body, steps,
                  "Diagrama de corpo livre de cada andar e a linha correspondente da equação de movimento", interval=4200, generator=GEN)

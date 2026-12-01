@@ -5,10 +5,9 @@ author: "Leon Lobo"
 # Conventions (same as the 1-DOF presentation):
 # - "## 1 Title" = part (section slide); "### 1.1 Title" = one slide; every
 #   slide is numbered in sequence within its part.
-# - Notation of the reference book (Soriano): d = nodal displacements, u =
-#   element displacements, φ_j modes, Φ modal matrix, Ω spectral matrix,
-#   α, β Rayleigh constants. The book's script-d modal coordinates are
-#   written d̃ here (MathJax has no lowercase calligraphic letters).
+# - Notation: u = displacements (the book writes d for the global vector),
+#   φ_j modes, Φ modal matrix, Ω spectral matrix, α, β Rayleigh constants;
+#   modal coordinates ũ (the book uses a script d).
 # - Figures and animations come from _scripts/dinamica_mgl_figures.py.
 # - No exercises: examples are done on the board.
 ---
@@ -45,7 +44,7 @@ Uma estrutura real não cabe num só grau de liberdade: massa e rigidez estão *
 ```
 
 ::: {.notes}
-Em cada andar i: mola de baixo k_i com alongamento d_i − d_(i−1) (força para trás), mola de cima k_(i+1) com alongamento d_(i+1) − d_i (força para frente), força externa f_i. Σ F = m_i d̈_i e isolar os termos em d.
+Em cada andar i: mola de baixo k_i com alongamento u_i − d_(i−1) (força para trás), mola de cima k_(i+1) com alongamento d_(i+1) − u_i (força para frente), força externa f_i. Σ F = m_i d̈_i e isolar os termos em d.
 :::
 
 ### 1.3 Forma matricial
@@ -53,12 +52,12 @@ Em cada andar i: mola de baixo k_i com alongamento d_i − d_(i−1) (força par
 As três linhas da animação, em forma matricial:
 
 $$
-\underbrace{\begin{bmatrix}m_1&&\\&m_2&\\&&m_3\end{bmatrix}}_{\mathbf M}\begin{Bmatrix}\ddot d_1\\\ddot d_2\\\ddot d_3\end{Bmatrix}
-+\underbrace{\begin{bmatrix}k_1+k_2&-k_2&0\\-k_2&k_2+k_3&-k_3\\0&-k_3&k_3\end{bmatrix}}_{\mathbf K}\begin{Bmatrix}d_1\\d_2\\d_3\end{Bmatrix}
+\underbrace{\begin{bmatrix}m_1&&\\&m_2&\\&&m_3\end{bmatrix}}_{\mathbf M}\begin{Bmatrix}\ddot u_1\\\ddot u_2\\\ddot u_3\end{Bmatrix}
++\underbrace{\begin{bmatrix}k_1+k_2&-k_2&0\\-k_2&k_2+k_3&-k_3\\0&-k_3&k_3\end{bmatrix}}_{\mathbf K}\begin{Bmatrix}u_1\\u_2\\u_3\end{Bmatrix}
 =\begin{Bmatrix}f_1\\f_2\\f_3\end{Bmatrix}
 $$
 
-- Com amortecimento viscoso, o caso geral: $\;\boxed{\mathbf M\ddot{\mathbf d}(t) + \mathbf C\dot{\mathbf d}(t) + \mathbf K\mathbf d(t) = \mathbf f(t)}$
+- Com amortecimento viscoso, o caso geral: $\;\boxed{\mathbf M\ddot{\mathbf u}(t) + \mathbf C\dot{\mathbf u}(t) + \mathbf K\mathbf u(t) = \mathbf f(t)}$
 - As equações estão **acopladas**: os termos $-k_i$ fora da diagonal ligam andares vizinhos.
 - $\mathbf M$ é diagonal porque a massa está concentrada nas lajes.
 
@@ -75,12 +74,12 @@ Soriano, Eq. 6-1.1 e Exemplo 5-5.5.
 
 ### 1.5 Coeficiente de rigidez
 
-- **$k_{ij}$**: força (ou momento) na direção do deslocamento $i$ quando se impõe **estaticamente** $d_j = 1$, com todos os outros deslocamentos nulos.
-- A coluna $j$ de $\mathbf K$ reúne as forças de equilíbrio para $d_j = 1$.
+- **$k_{ij}$**: força (ou momento) na direção do deslocamento $i$ quando se impõe **estaticamente** $u_j = 1$, com todos os outros deslocamentos nulos.
+- A coluna $j$ de $\mathbf K$ reúne as forças de equilíbrio para $u_j = 1$.
 - $\mathbf K$ é **simétrica** ($k_{ij} = k_{ji}$, reciprocidade) e, com apoios suficientes, **positiva-definida**:
 
 $$
-E_{pe} = \tfrac12\,\mathbf d^T\mathbf K\,\mathbf d = \tfrac12\sum_{i}\sum_{j}k_{ij}\,d_i\,d_j > 0
+E_{pe} = \tfrac12\,\mathbf u^T\mathbf K\,\mathbf u = \tfrac12\sum_{i}\sum_{j}k_{ij}\,u_i\,u_j > 0
 $$
 
 - No pórtico geral, as barras são **elementos de pórtico plano** com 3 deslocamentos por nó: duas translações e uma rotação.
@@ -106,7 +105,7 @@ $$
 $$
 
 - É a soma da **treliça plana** (termos $EA/\ell$) com a **viga** (termos em $EI$).
-- Numa coluna com as extremidades impedidas de girar, $d_{lateral} = 1$ dá a força $12EI/\ell^3$: é a rigidez do andar usada no modelo de cisalhamento.
+- Numa coluna com as extremidades impedidas de girar, $u_{lateral} = 1$ dá a força $12EI/\ell^3$: é a rigidez do andar usada no modelo de cisalhamento.
 :::
 
 ::: aside
@@ -177,19 +176,19 @@ Soriano, Eqs. 5-2.22 a 5-2.31.
 ### 1.9 Sistema global e condições de contorno
 
 ::: {.smaller-text}
-**Montagem**: cada coeficiente do elemento é **acumulado** na posição global correspondente (pela matriz de incidência). Ordenando primeiro os deslocamentos livres $\mathbf d$ e depois os da base $\mathbf d_b$:
+**Montagem**: cada coeficiente do elemento é **acumulado** na posição global correspondente (pela matriz de incidência). Ordenando primeiro os deslocamentos livres $\mathbf u$ e depois os da base $\mathbf u_b$:
 
 $$
-\begin{bmatrix}\mathbf M&\mathbf M_b\\ \mathbf M_b^T&\mathbf M_{bb}\end{bmatrix}\begin{Bmatrix}\ddot{\mathbf d}\\ \ddot{\mathbf d}_b\end{Bmatrix}
-+\begin{bmatrix}\mathbf C&\mathbf C_b\\ \mathbf C_b^T&\mathbf C_{bb}\end{bmatrix}\begin{Bmatrix}\dot{\mathbf d}\\ \dot{\mathbf d}_b\end{Bmatrix}
-+\begin{bmatrix}\mathbf K&\mathbf K_b\\ \mathbf K_b^T&\mathbf K_{bb}\end{bmatrix}\begin{Bmatrix}\mathbf d\\ \mathbf d_b\end{Bmatrix}
+\begin{bmatrix}\mathbf M&\mathbf M_b\\ \mathbf M_b^T&\mathbf M_{bb}\end{bmatrix}\begin{Bmatrix}\ddot{\mathbf u}\\ \ddot{\mathbf u}_b\end{Bmatrix}
++\begin{bmatrix}\mathbf C&\mathbf C_b\\ \mathbf C_b^T&\mathbf C_{bb}\end{bmatrix}\begin{Bmatrix}\dot{\mathbf u}\\ \dot{\mathbf u}_b\end{Bmatrix}
++\begin{bmatrix}\mathbf K&\mathbf K_b\\ \mathbf K_b^T&\mathbf K_{bb}\end{bmatrix}\begin{Bmatrix}\mathbf u\\ \mathbf u_b\end{Bmatrix}
 =\begin{Bmatrix}\mathbf f\\ \mathbf f_b\end{Bmatrix}
 $$
 
-Com apoios fixos ($\mathbf d_b = \dot{\mathbf d}_b = \ddot{\mathbf d}_b = \mathbf 0$), a primeira linha dá o **sistema global restringido**:
+Com apoios fixos ($\mathbf u_b = \dot{\mathbf u}_b = \ddot{\mathbf u}_b = \mathbf 0$), a primeira linha dá o **sistema global restringido**:
 
 $$
-\mathbf M\ddot{\mathbf d}(t) + \mathbf C\dot{\mathbf d}(t) + \mathbf K\mathbf d(t) = \mathbf f(t)
+\mathbf M\ddot{\mathbf u}(t) + \mathbf C\dot{\mathbf u}(t) + \mathbf K\mathbf u(t) = \mathbf f(t)
 $$
 
 com $\mathbf K$ não singular. A segunda linha dá as reações $\mathbf f_b$.
@@ -207,15 +206,15 @@ As **características dinâmicas** do modelo: dependem só da distribuição de 
 
 ::: {.smaller-text}
 $$
-\mathbf M\ddot{\mathbf d}(t) + \mathbf K\mathbf d(t) = \mathbf 0
+\mathbf M\ddot{\mathbf u}(t) + \mathbf K\mathbf u(t) = \mathbf 0
 $$
 
-- Procuramos um movimento em que **todos** os graus de liberdade oscilem harmonicamente, com a **mesma** frequência e a **mesma forma**:
+- Procura-se um movimento em que **todos** os graus de liberdade oscilem harmonicamente, com a **mesma** frequência e a **mesma forma**:
 
 $$
-\mathbf d(t) = \hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j)
+\mathbf u(t) = \hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j)
 \;\rightarrow\;
-\ddot{\mathbf d} = -\omega_j^2\,\hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j)
+\ddot{\mathbf u} = -\omega_j^2\,\hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j)
 $$
 
 - Substituindo: $\;(-\omega_j^2\mathbf M + \mathbf K)\,\hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j) = \mathbf 0$ para todo $t$:
@@ -347,46 +346,21 @@ ou seja, $\;\boldsymbol\varphi_i^T\mathbf K\boldsymbol\varphi_i = \omega_i^2\;$ 
 Soriano, Eqs. 5-5.7 a 5-5.16.
 :::
 
-### 2.7 Quociente de Rayleigh
-
-::: {.smaller-text}
-Na vibração livre no modo $j$, $\;\mathbf d = \hat{\boldsymbol\varphi}_j\cos(\omega_j t - \phi_j)$:
-
-$$
-E_{pe} = \tfrac12\,\hat{\boldsymbol\varphi}_j^T\mathbf K\hat{\boldsymbol\varphi}_j\cos^2(\omega_j t - \phi_j),
-\qquad
-E_c = \tfrac12\,\omega_j^2\,\hat{\boldsymbol\varphi}_j^T\mathbf M\hat{\boldsymbol\varphi}_j\sin^2(\omega_j t - \phi_j)
-$$
-
-Sem dissipação, a energia se conserva: $\;E_{pe,máx} = E_{c,máx}$:
-
-$$
-\boxed{\omega_j^2 = \frac{\hat{\boldsymbol\varphi}_j^T\mathbf K\hat{\boldsymbol\varphi}_j}{\hat{\boldsymbol\varphi}_j^T\mathbf M\hat{\boldsymbol\varphi}_j}}
-$$
-
-- Com uma forma **arbitrada** próxima do 1º modo (por exemplo, a deformada estática sob o peso), o quociente dá uma boa estimativa de $\omega_1$ (**método de Rayleigh**).
-- É a mesma ideia de energia usada na Parte 1 da apresentação de 1 grau de liberdade.
-:::
-
-::: aside
-Soriano, Eqs. 5-5.19 a 5-5.24.
-:::
-
-### 2.8 Os modos como base
+### 2.7 Os modos como base
 
 ::: {.smaller-text}
 Os $n$ modos são linearmente independentes: **qualquer** deslocamento é uma combinação deles:
 
 $$
-\mathbf d(t) = \sum_{j=1}^{n}\boldsymbol\varphi_j\,\tilde d_j(t)
+\mathbf u(t) = \sum_{j=1}^{n}\boldsymbol\varphi_j\,\tilde u_j(t)
 \;\rightarrow\;
-\boxed{\mathbf d(t) = \boldsymbol\Phi\,\tilde{\mathbf d}(t)}
+\boxed{\mathbf u(t) = \boldsymbol\Phi\,\tilde{\mathbf u}(t)}
 $$
 
-$\tilde d_j(t)$ são as **coordenadas modais** (no livro, um $d$ caligráfico). Pré-multiplicando por $\boldsymbol\varphi_i^T\mathbf M$ e usando a ortonormalidade, todos os termos com $j \neq i$ se anulam:
+$\tilde u_j(t)$ são as **coordenadas modais**. Pré-multiplicando por $\boldsymbol\varphi_i^T\mathbf M$ e usando a ortonormalidade, todos os termos com $j \neq i$ se anulam:
 
 $$
-\boxed{\tilde d_i(t) = \boldsymbol\varphi_i^T\mathbf M\,\mathbf d(t)}
+\boxed{\tilde u_i(t) = \boldsymbol\varphi_i^T\mathbf M\,\mathbf u(t)}
 $$
 
 - O deslocamento físico é "projetado" em cada modo, como as componentes de um vetor numa base ortonormal.
@@ -403,17 +377,17 @@ Mudar de coordenadas para que as $n$ equações **acopladas** virem $n$ equaçõ
 
 ### 3.1 Transformação modal
 
-Substituindo $\mathbf d = \boldsymbol\Phi\tilde{\mathbf d}$ em $\mathbf M\ddot{\mathbf d} + \mathbf C\dot{\mathbf d} + \mathbf K\mathbf d = \mathbf f$ e pré-multiplicando por $\boldsymbol\Phi^T$:
+Substituindo $\mathbf u = \boldsymbol\Phi\tilde{\mathbf u}$ em $\mathbf M\ddot{\mathbf u} + \mathbf C\dot{\mathbf u} + \mathbf K\mathbf u = \mathbf f$ e pré-multiplicando por $\boldsymbol\Phi^T$:
 
 $$
-\underbrace{\boldsymbol\Phi^T\mathbf M\boldsymbol\Phi}_{\mathbf I}\,\ddot{\tilde{\mathbf d}}
-+ \boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\,\dot{\tilde{\mathbf d}}
-+ \underbrace{\boldsymbol\Phi^T\mathbf K\boldsymbol\Phi}_{\boldsymbol\Omega}\,\tilde{\mathbf d}
+\underbrace{\boldsymbol\Phi^T\mathbf M\boldsymbol\Phi}_{\mathbf I}\,\ddot{\tilde{\mathbf u}}
++ \boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\,\dot{\tilde{\mathbf u}}
++ \underbrace{\boldsymbol\Phi^T\mathbf K\boldsymbol\Phi}_{\boldsymbol\Omega}\,\tilde{\mathbf u}
 = \boldsymbol\Phi^T\mathbf f(t)
 $$
 
 $$
-\ddot{\tilde{\mathbf d}}(t) + \boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\,\dot{\tilde{\mathbf d}}(t) + \boldsymbol\Omega\,\tilde{\mathbf d}(t) = \tilde{\mathbf f}(t),
+\ddot{\tilde{\mathbf u}}(t) + \boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\,\dot{\tilde{\mathbf u}}(t) + \boldsymbol\Omega\,\tilde{\mathbf u}(t) = \tilde{\mathbf f}(t),
 \qquad
 \tilde{\mathbf f}(t) = \boldsymbol\Phi^T\mathbf f(t)
 $$
@@ -440,7 +414,7 @@ $$
 - Com isso, a equação de cada modo $j = 1, \dots, n$ é:
 
 $$
-\boxed{\ddot{\tilde d}_j(t) + 2\,\omega_j\xi_j\,\dot{\tilde d}_j(t) + \omega_j^2\,\tilde d_j(t) = \tilde f_j(t),
+\boxed{\ddot{\tilde u}_j(t) + 2\,\omega_j\xi_j\,\dot{\tilde u}_j(t) + \omega_j^2\,\tilde u_j(t) = \tilde f_j(t),
 \qquad
 \tilde f_j(t) = \boldsymbol\varphi_j^T\mathbf f(t)}
 $$
@@ -456,12 +430,12 @@ Soriano, Eqs. 6-2.6 a 6-2.9.
 ### 3.3 Condições iniciais e recomposição
 
 ::: {.smaller-text}
-**Condições iniciais modais**: pré-multiplicando $\mathbf d = \boldsymbol\Phi\tilde{\mathbf d}$ por $\boldsymbol\Phi^T\mathbf M$:
+**Condições iniciais modais**: pré-multiplicando $\mathbf u = \boldsymbol\Phi\tilde{\mathbf u}$ por $\boldsymbol\Phi^T\mathbf M$:
 
 $$
-\tilde{\mathbf d}(t_o) = \boldsymbol\Phi^T\mathbf M\,\mathbf d(t_o),
+\tilde{\mathbf u}(t_o) = \boldsymbol\Phi^T\mathbf M\,\mathbf u(t_o),
 \qquad
-\dot{\tilde{\mathbf d}}(t_o) = \boldsymbol\Phi^T\mathbf M\,\dot{\mathbf d}(t_o)
+\dot{\tilde{\mathbf u}}(t_o) = \boldsymbol\Phi^T\mathbf M\,\dot{\mathbf u}(t_o)
 $$
 
 **Roteiro da superposição modal:**
@@ -472,11 +446,11 @@ $$
 4. **Recompor** em cada instante:
 
 $$
-\mathbf d(t_i) = \boldsymbol\Phi\,\tilde{\mathbf d}(t_i),
+\mathbf u(t_i) = \boldsymbol\Phi\,\tilde{\mathbf u}(t_i),
 \qquad
-\dot{\mathbf d}(t_i) = \boldsymbol\Phi\,\dot{\tilde{\mathbf d}}(t_i),
+\dot{\mathbf u}(t_i) = \boldsymbol\Phi\,\dot{\tilde{\mathbf u}}(t_i),
 \qquad
-\ddot{\mathbf d}(t_i) = \boldsymbol\Phi\,\ddot{\tilde{\mathbf d}}(t_i)
+\ddot{\mathbf u}(t_i) = \boldsymbol\Phi\,\ddot{\tilde{\mathbf u}}(t_i)
 $$
 :::
 
@@ -499,14 +473,14 @@ Com todos os $n$ modos não há aproximação; na prática, os modos altos quase
 $$
 \mathbf K\boldsymbol\Phi_p = \mathbf M\boldsymbol\Phi_p\boldsymbol\Omega_p,
 \qquad
-\mathbf d(t) \approx \boldsymbol\Phi_p\,\tilde{\mathbf d}_p(t),
+\mathbf u(t) \approx \boldsymbol\Phi_p\,\tilde{\mathbf u}_p(t),
 \qquad
 \tilde{\mathbf f}_p = \boldsymbol\Phi_p^T\mathbf f(t)
 $$
 
 - O número de modos depende da **distribuição espacial** da força (que modos ela "excita") e do seu **conteúdo de frequências**.
 - Força harmônica com $\omega/\omega_1 \le 0{,}2$: é quase estática, basta a análise estática.
-- Com $\omega/\omega_1 > 0{,}2$: modos com $\omega_j > 4\,\omega$ respondem quase estaticamente e podem ser **excluídos** (ou tratados pela correção estática).
+- Com $\omega/\omega_1 > 0{,}2$: modos com $\omega_j > 4\,\omega$ respondem quase estaticamente e podem ser **excluídos**.
 - Forças periódicas: o mesmo critério para os harmônicos relevantes da série de Fourier.
 - O número de modos depende também da **grandeza** observada: os esforços exigem mais modos que os deslocamentos.
 :::
@@ -515,29 +489,20 @@ $$
 Soriano, Eqs. 6-2.13 a 6-2.19 e §6-2.1.
 :::
 
-### 3.6 Esforços e correção estática
+### 3.6 Esforços
 
-::: {.smaller-text}
-**Forças elásticas** a partir da resposta modal, usando $\mathbf K\boldsymbol\Phi_p = \mathbf M\boldsymbol\Phi_p\boldsymbol\Omega_p$:
-
-$$
-\mathbf f_{el}(t) = \mathbf K\boldsymbol\Phi_p\tilde{\mathbf d}_p(t) = \mathbf M\boldsymbol\Phi_p\,\{\,\cdots\;\omega_j^2\,\tilde d_j(t)\;\cdots\}^T
-$$
-
-O fator $\omega_j^2$ amplifica os modos altos: os esforços precisam de **mais modos**.
-
-**Correção estática dos modos superiores**: a parte da força que os $p$ modos não representam, $\;\mathbf f - \mathbf M\boldsymbol\Phi_p\tilde{\mathbf f}_p$, é aplicada **estaticamente**:
+Forças elásticas a partir da resposta modal, usando $\mathbf K\boldsymbol\Phi_p = \mathbf M\boldsymbol\Phi_p\boldsymbol\Omega_p$:
 
 $$
-\mathbf d(t) = \boldsymbol\Phi_p\tilde{\mathbf d}_p(t) + \mathbf K^{-1}\big(\mathbf f(t) - \mathbf M\boldsymbol\Phi_p\tilde{\mathbf f}_p(t)\big)
-= \mathbf K^{-1}\mathbf f(t) + \boldsymbol\Phi_p\big(\tilde{\mathbf d}_p(t) - \boldsymbol\Omega_p^{-1}\tilde{\mathbf f}_p(t)\big)
+\mathbf f_{el}(t) = \mathbf K\,\mathbf u(t) = \mathbf K\boldsymbol\Phi_p\tilde{\mathbf u}_p(t) = \mathbf M\boldsymbol\Phi_p\,\{\,\cdots\;\omega_j^2\,\tilde u_j(t)\;\cdots\}^T
 $$
 
-(usando $\mathbf K^{-1}\mathbf M\boldsymbol\Phi_p = \boldsymbol\Phi_p\boldsymbol\Omega_p^{-1}$). Com $\mathbf f(t) = \mathbf f_o f(t)$, basta resolver $\mathbf K\mathbf d_o = \mathbf f_o$ **uma vez**.
-:::
+- O fator $\omega_j^2$ amplifica a contribuição dos modos altos.
+- Por isso, para a mesma precisão, os **esforços** exigem **mais modos** que os deslocamentos.
+- Com as forças elásticas em cada andar, obtêm-se os esforços nas colunas (cortante do andar, momentos).
 
 ::: aside
-Soriano, Eqs. 6-2.20 a 6-2.34.
+Soriano, Eqs. 6-2.20 e 6-2.21.
 :::
 
 ### 3.7 Quando usar a superposição modal
@@ -590,11 +555,14 @@ Soriano, Eqs. 6-3.1 a 6-3.6.
 
 ### 4.2 Rayleigh: o que acontece nos outros modos
 
-![](figures/rayleigh.svg){fig-alt="Razão de amortecimento de Rayleigh em função da frequência: a parcela de massa decai com 1/ω, a de rigidez cresce com ω; a soma passa por ξ = 0,05 nos modos 1 e 3 e fica abaixo disso no modo 2." width="80%" fig-align="center" .nostretch}
+```{=html}
+<iframe src="animations/rayleigh.html" title="Amortecimento de Rayleigh"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-- A parcela de $\mathbf M$ amortece mais os modos **baixos**; a de $\mathbf K$, os **altos**.
-- Entre os dois modos escolhidos, $\xi$ fica **menor**; acima deles, **cresce**.
-- Recomendação: fixar $\xi$ no **1º modo** e no **mais alto modo relevante**. Vantagem: $\mathbf C$ tem a esparsidade de $\mathbf K$.
+::: {.notes}
+Recomendação: fixar ξ no 1º modo e no mais alto modo relevante. C = αM + βK tem a esparsidade de K.
+:::
 
 ### 4.3 Superposição dos amortecimentos modais
 
@@ -622,19 +590,19 @@ Soriano, Eqs. 6-3.8 a 6-3.11.
 $\mathbf f(t) = \mathbf f_o\cos(\omega t)$: cada modo recebe $\;\tilde f_j(t) = \boldsymbol\varphi_j^T\mathbf f_o\cos(\omega t) = \tilde f_{oj}\cos(\omega t)$, onde $\tilde f_{oj} = \boldsymbol\varphi_j^T\mathbf f_o$ é o **fator de participação modal**.
 
 $$
-\ddot{\tilde d}_j + 2\omega_j\xi_j\dot{\tilde d}_j + \omega_j^2\tilde d_j = \tilde f_{oj}\cos(\omega t)
+\ddot{\tilde u}_j + 2\omega_j\xi_j\dot{\tilde u}_j + \omega_j^2\tilde u_j = \tilde f_{oj}\cos(\omega t)
 $$
 
-É a força harmônica sobre um oscilador amortecido. Com $\;r_j = \omega/\omega_j\;$ e $\;\tilde d_{est,j} = \tilde f_{oj}/\omega_j^2$, o regime permanente é
+É a força harmônica sobre um oscilador amortecido. Com $\;r_j = \omega/\omega_j\;$ e $\;\tilde u_{est,j} = \tilde f_{oj}/\omega_j^2$, o regime permanente é
 
 $$
-\tilde d_j(t) = \frac{\tilde d_{est,j}}{\sqrt{(1 - r_j^2)^2 + (2r_j\xi_j)^2}}\cos(\omega t - \phi_j),
+\tilde u_j(t) = \frac{\tilde u_{est,j}}{\sqrt{(1 - r_j^2)^2 + (2r_j\xi_j)^2}}\cos(\omega t - \phi_j),
 \qquad
 \phi_j = \operatorname{arctg}\frac{2r_j\xi_j}{1 - r_j^2}
 $$
 
 - Há **uma ressonância por modo**, em $\omega \approx \omega_j$, mas só é relevante se $\tilde f_{oj}$ não for pequeno.
-- Sem amortecimento, $\;(\mathbf K - \omega^2\mathbf M)\mathbf d' = \mathbf f_o\;$ dá $\;\tilde{\mathbf d}' = \mathrm{diag}\big(1/(\omega_j^2 - \omega^2)\big)\boldsymbol\Phi^T\mathbf f_o$.
+- Sem amortecimento, $\;(\mathbf K - \omega^2\mathbf M)\mathbf u' = \mathbf f_o\;$ dá $\;\tilde{\mathbf u}' = \mathrm{diag}\big(1/(\omega_j^2 - \omega^2)\big)\boldsymbol\Phi^T\mathbf f_o$.
 :::
 
 ::: aside
@@ -654,22 +622,22 @@ Soriano, Eqs. 6-1.5 a 6-1.10 e 6-2.36 a 6-2.41.
 Com distribuição espacial fixa, $\mathbf f(t) = \mathbf f_o\,f(t)$: $\;\tilde f_j(t) = \tilde f_{oj}\,f(t)$.
 
 $$
-\ddot{\tilde d}_j + 2\omega_j\xi_j\dot{\tilde d}_j + \omega_j^2\tilde d_j = \tilde f_{oj}\,f(t)
+\ddot{\tilde u}_j + 2\omega_j\xi_j\dot{\tilde u}_j + \omega_j^2\tilde u_j = \tilde f_{oj}\,f(t)
 $$
 
 **Integral de Duhamel** de cada modo, mais a vibração livre das condições iniciais modais:
 
 $$
-\tilde d_j(t) = \frac{\tilde f_{oj}}{\omega_{aj}}\int_0^t f(\tau)\,e^{-\xi_j\omega_j(t - \tau)}\sin\big(\omega_{aj}(t - \tau)\big)\,d\tau
-+ e^{-\xi_j\omega_j t}\Big(\tilde d_{oj}\cos\omega_{aj}t + \frac{\tilde d_{oj}\xi_j\omega_j + \dot{\tilde d}_{oj}}{\omega_{aj}}\sin\omega_{aj}t\Big)
+\tilde u_j(t) = \frac{\tilde f_{oj}}{\omega_{aj}}\int_0^t f(\tau)\,e^{-\xi_j\omega_j(t - \tau)}\sin\big(\omega_{aj}(t - \tau)\big)\,d\tau
++ e^{-\xi_j\omega_j t}\Big(\tilde u_{oj}\cos\omega_{aj}t + \frac{\tilde u_{oj}\xi_j\omega_j + \dot{\tilde u}_{oj}}{\omega_{aj}}\sin\omega_{aj}t\Big)
 $$
 
 - Na prática, cada equação modal é integrada pela **solução exata por segmentos lineares** (1 grau de liberdade): sem acúmulo de erro, com $\Delta t \le T_p/10$ ($T_p$ = período do modo mais alto relevante).
-- Recompõe-se com a correção estática: $\;\mathbf d(t_i) = \mathbf d_o f(t_i) + \boldsymbol\Phi_p\big(\tilde{\mathbf d}_p(t_i) - \boldsymbol\Omega_p^{-1}\tilde{\mathbf f}_{op}f(t_i)\big)$.
+- Recompõe-se a resposta física: $\;\mathbf u(t_i) = \boldsymbol\Phi_p\,\tilde{\mathbf u}_p(t_i)$.
 :::
 
 ::: aside
-Soriano, Eqs. 6-2.43 a 6-2.51.
+Soriano, Eqs. 6-2.43 a 6-2.48.
 :::
 
 ## Resumo
@@ -677,9 +645,9 @@ Soriano, Eqs. 6-2.43 a 6-2.51.
 ::: {.smaller-text .nonincremental}
 | | Resultado-chave |
 |---|---|
-| 1. Modelo | $\mathbf M\ddot{\mathbf d} + \mathbf C\dot{\mathbf d} + \mathbf K\mathbf d = \mathbf f$: matrizes dos elementos, $\mathbf R^T\mathbf K_L\mathbf R$, montagem |
+| 1. Modelo | $\mathbf M\ddot{\mathbf u} + \mathbf C\dot{\mathbf u} + \mathbf K\mathbf u = \mathbf f$: matrizes dos elementos, $\mathbf R^T\mathbf K_L\mathbf R$, montagem |
 | 2. Modos | $\mathbf K\boldsymbol\varphi_j = \omega_j^2\mathbf M\boldsymbol\varphi_j$, $\;\boldsymbol\Phi^T\mathbf M\boldsymbol\Phi = \mathbf I$, $\;\boldsymbol\Phi^T\mathbf K\boldsymbol\Phi = \boldsymbol\Omega$ |
-| 3. Superposição modal | $\mathbf d = \boldsymbol\Phi\tilde{\mathbf d}$: $\;\ddot{\tilde d}_j + 2\omega_j\xi_j\dot{\tilde d}_j + \omega_j^2\tilde d_j = \boldsymbol\varphi_j^T\mathbf f$, poucos modos |
+| 3. Superposição modal | $\mathbf u = \boldsymbol\Phi\tilde{\mathbf u}$: $\;\ddot{\tilde u}_j + 2\omega_j\xi_j\dot{\tilde u}_j + \omega_j^2\tilde u_j = \boldsymbol\varphi_j^T\mathbf f$, poucos modos |
 | 4. Amortecimento e forças | $\mathbf C = \alpha\mathbf M + \beta\mathbf K$, fator de participação $\boldsymbol\varphi_j^T\mathbf f_o$, Duhamel modal |
 
 Referência: H. L. Soriano, *Dinâmica das Estruturas* (Elsevier), caps. 5 e 6.

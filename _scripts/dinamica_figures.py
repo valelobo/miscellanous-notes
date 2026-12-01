@@ -569,7 +569,7 @@ def duhamel_animation():
         ("Uma força qualquer", "f(t) arbitrária no tempo, aplicada ao oscilador em repouso (u_o = v_o = 0)."),
         ("Um impulso", "No instante τ, f(τ)dτ altera a velocidade em f(τ)dτ/m: a resposta é uma vibração livre amortecida que começa em τ."),
         ("Todos os impulsos", "A força é uma sucessão de impulsos; cada um gera a sua resposta, deslocada no tempo."),
-        ("Superposição", "Como o sistema é linear, somamos as respostas: u(t) = (1/(mω_a)) ∫₀ᵗ f(τ) e^(−ξω_n(t−τ)) sin(ω_a(t−τ)) dτ."),
+        ("Superposição", "Como o sistema é linear, as respostas se somam: u(t) = (1/(mω_a)) ∫₀ᵗ f(τ) e^(−ξω_n(t−τ)) sin(ω_a(t−τ)) dτ."),
         ("Depois da força", "Quando a força cessa, o oscilador segue em vibração livre amortecida."),
     ]
     stepper_page(ANIM / "duhamel.html", "Integral de Duhamel", "0 0 1000 400", body, steps,
@@ -833,7 +833,7 @@ def free_response_animation():
                  f'<circle cx="{qx:.1f}" cy="{qy:.1f}" r="7" fill="{INK}"/>'
                  + text(cx, cy + R + 44, "ângulo do vetor: ω_n t − φ", 15, INK, "middle", 700))
     steps = [
-        ("A resposta livre", "u(t) = u_o cos(ω_n t) + (v_o/ω_n) sin(ω_n t) = a cos(ω_n t − φ). Vamos identificar cada elemento."),
+        ("A resposta livre", "u(t) = u_o cos(ω_n t) + (v_o/ω_n) sin(ω_n t) = a cos(ω_n t − φ). A seguir, identifica-se cada elemento."),
         ("Deslocamento inicial u_o", "Em t = 0 a curva parte de u_o: a projeção vertical do vetor girante no instante inicial."),
         ("Velocidade inicial v_o", "A inclinação da curva em t = 0 é a velocidade inicial: u̇(0) = v_o."),
         ("Amplitude a", "O raio do círculo é a amplitude: a = √(u_o² + (v_o/ω_n)²). A resposta oscila entre −a e +a."),
