@@ -7,6 +7,7 @@ no index page: each presentation has its own address.
 | Presentation | Link |
 |---|---|
 | Dinâmica estrutural de 1 grau de liberdade | `https://valelobo.github.io/miscellanous-notes/dinamica-estrutural-1gl/` |
+| Dinâmica estrutural de vários graus de liberdade (pórticos planos, superposição modal) | `https://valelobo.github.io/miscellanous-notes/dinamica-estrutural-mgl/` |
 
 ## Layout
 
@@ -24,7 +25,8 @@ _scripts/<note>_figures.py      figures and animations of each presentation
 ## Work locally
 
 ```bash
-python3 _scripts/dinamica_figures.py              # regenerate figures/animations
+python3 _scripts/dinamica_figures.py              # regenerate figures/animations (1 GL)
+python3 _scripts/dinamica_mgl_figures.py          # idem, vários GL
 quarto preview dinamica-estrutural-1gl/slides.qmd # live preview
 ```
 
