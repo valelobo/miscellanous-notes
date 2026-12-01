@@ -199,6 +199,15 @@ def normalized_derivatives():
     b += curve(ax, t, np.cos(t), BLUE, 3.5) + curve(ax, t, -np.sin(t), AMBER, 3, "8 5") + curve(ax, t, -np.cos(t), RED, 3, "3 4")
     b += legend([("u(t) / a", BLUE, None), ("u̇(t) / (a ω_n)", AMBER, "8 5"), ("ü(t) / (a ω_n²)", RED, "3 4")], 740, 70)
     write("derivadas", 960, 330, b)
+    # same plot with the key instants marked: where one quantity is zero, another is extreme
+    m = b
+    for v in (0, PI / 2, PI, 3 * PI / 2):
+        if v:
+            m += vline(ax, v, MUTED, "3 4", 1.2)
+        for f, col in ((np.cos, BLUE), (lambda x: -np.sin(x), AMBER), (lambda x: -np.cos(x), RED)):
+            x, y = ax.px(v, float(f(v)))
+            m += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{col}" stroke="#fff" stroke-width="1.5"/>'
+    write("derivadas-instantes", 960, 330, m)
 
 
 def phasor_animation():

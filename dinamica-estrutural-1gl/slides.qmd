@@ -104,23 +104,38 @@ $$
 u(t) = b_1\,e^{i\omega_n t} + b_2\,e^{-i\omega_n t}
 $$
 
-### Identidade de Euler: de exponenciais a seno e cosseno {.unlisted}
+### Identidade de Euler {.unlisted}
 
 ::: {.smaller-text}
-Pela série de Taylor, separando as potências pares e ímpares de $i\theta$:
+Séries de Taylor em torno de $\theta = 0$.
 
+1. **Cosseno** (função par, só potências pares):
 $$
-e^{i\theta} = \sum_{k=0}^{\infty}\frac{(i\theta)^k}{k!}
-= \underbrace{\Big(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\Big)}_{\cos\theta}
-+ i\underbrace{\Big(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\Big)}_{\sin\theta}
-\quad\rightarrow\quad
-e^{\pm i\theta} = \cos\theta \pm i\sin\theta
+\cos\theta = 1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \frac{\theta^6}{6!} + \cdots
 $$
 
-Substituindo na solução geral:
+2. **Seno** (função ímpar, só potências ímpares), multiplicado por $i$:
+$$
+i\sin\theta = i\theta - i\frac{\theta^3}{3!} + i\frac{\theta^5}{5!} - \cdots
+$$
+
+3. **Somando** e usando $i^2 = -1$, $i^3 = -i$, $i^4 = 1$, cada termo vira uma potência de $(i\theta)$:
+$$
+\cos\theta + i\sin\theta
+= 1 + i\theta + \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} + \frac{(i\theta)^4}{4!} + \cdots
+= \sum_{k=0}^{\infty}\frac{(i\theta)^k}{k!}
+= e^{i\theta}
+$$
+
+(a série de $e^{x}$ com $x = i\theta$), logo $\;\boxed{e^{\pm i\theta} = \cos\theta \pm i\sin\theta}$
+:::
+
+### De exponenciais a seno e cosseno {.unlisted}
+
+Substituindo $e^{\pm i\omega_n t} = \cos(\omega_n t) \pm i\sin(\omega_n t)$ na solução geral:
 
 $$
-u(t) = (b_1 + b_2)\cos(\omega_n t) + i\,(b_1 - b_2)\sin(\omega_n t)
+u(t) = b_1 e^{i\omega_n t} + b_2 e^{-i\omega_n t} = (b_1 + b_2)\cos(\omega_n t) + i\,(b_1 - b_2)\sin(\omega_n t)
 $$
 
 Como $u(t)$ é real, $b_2 = \bar b_1$ (conjugado), e os dois coeficientes são reais:
@@ -134,7 +149,6 @@ $$
 $$
 \boxed{u(t) = a_1\cos(\omega_n t) + a_2\sin(\omega_n t)}
 $$
-:::
 
 ### Condições iniciais, período e frequência {.unlisted}
 
@@ -213,6 +227,32 @@ $$
 :::
 
 ::::
+
+### Quando um é nulo, o outro é extremo {.unlisted}
+
+:::: {.columns}
+
+::: {.column width="46%" .smaller-text .incremental-rows}
+Com $v_o = 0$ ($\phi = 0$):
+
+| $\omega_n t$ | $u$ | $\dot u$ | $\ddot u$ |
+|---|:---:|:---:|:---:|
+| $0$ | $+a$ **máx** | $0$ | $-\omega_n^2 a$ **mín** |
+| $\pi/2$ | $0$ | $-\omega_n a$ **mín** | $0$ |
+| $\pi$ | $-a$ **mín** | $0$ | $+\omega_n^2 a$ **máx** |
+| $3\pi/2$ | $0$ | $+\omega_n a$ **máx** | $0$ |
+:::
+
+::: {.column width="54%"}
+![](figures/derivadas-instantes.svg){fig-alt="Deslocamento, velocidade e aceleração normalizados com os instantes 0, π/2, π e 3π/2 marcados."}
+:::
+
+::::
+
+::: {.smaller-text}
+- **Extremos do deslocamento** (pontos de inversão): a velocidade é **nula** e a aceleração é **máxima**, contra o deslocamento; a força elástica $k u$ é máxima.
+- **Passagem pela posição neutra** ($u = 0$): a velocidade é **máxima** e a aceleração é **nula**; toda a energia é cinética.
+:::
 
 ### Energia: outro caminho até a equação de movimento {.unlisted}
 
