@@ -401,23 +401,7 @@ Toda estrutura **dissipa energia**: a vibração livre decai e os picos forçado
 Soriano, §3-1.
 :::
 
-### 3.2 Equação de movimento
-
-![](figures/dcl.svg){fig-alt="Diagrama de corpo livre da massa: forças k u e c u̇ opostas ao movimento e a excitação f(t)." width="52%" fig-align="center" .nostretch}
-
-A equação completa da Seção 1.2, agora com $c \neq 0$:
-
-$$
-\boxed{m\ddot u(t) + c\,\dot u(t) + k\,u(t) = f(t)}
-\qquad
-\big(f_m + f_a + f_e = f\big)
-$$
-
-::: aside
-Soriano, §3-2.
-:::
-
-### 3.3 Equação característica
+### 3.2 Equação característica
 
 Vibração livre, $\;m\ddot u + c\dot u + k u = 0$. Tentativa $u(t) = b\,e^{pt}$:
 
@@ -445,24 +429,18 @@ $$
 Soriano, §3-3.
 :::
 
-### 3.4 Três casos
+### 3.3 Raízes e os três casos
 
-:::: {.columns}
+```{=html}
+<iframe src="animations/raizes.html" title="Raízes e casos de amortecimento"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-::: {.column width="40%" .smaller-text}
-- **Crítico** ($\xi = 1$): não oscila e volta mais depressa ao repouso.
-  $u(t) = e^{-\omega_n t}\big(u_o + (v_o + \omega_n u_o)t\big)$
-- **Supercrítico** ($\xi > 1$): não oscila e retorna mais lentamente.
-- **Subcrítico** ($\xi < 1$): oscila e decai. É o caso das **estruturas**: $\xi \approx 0{,}01$ a $0{,}1$.
+::: {.notes}
+Crítico: u(t) = e^(−ω_n t)(u_o + (v_o + ω_n u_o)t). Supercrítico: retorno mais lento. Estruturas: sempre subcrítico.
 :::
 
-::: {.column width="60%"}
-![](figures/casos-amortecimento.svg){fig-alt="Movimentos livres superamortecido, criticamente amortecido e subamortecido, todos partindo de u_o com velocidade nula."}
-:::
-
-::::
-
-### 3.5 Oscilador subamortecido
+### 3.4 Oscilador subamortecido
 
 Para $\xi < 1$ as raízes são **complexas conjugadas**:
 
@@ -485,11 +463,9 @@ $$
 
 Com $u(0) = u_o$ e $\dot u(0) = v_o$: $\;a_1 = u_o$, $\;a_2 = \dfrac{u_o\xi\omega_n + v_o}{\omega_a}$.
 
-### 3.6 Resposta livre subamortecida
+### 3.5 Resposta livre subamortecida
 
-:::: {.columns}
-
-::: {.column width="45%" .smaller-text}
+::: {.smaller-text}
 Em forma de amplitude e fase:
 
 $$
@@ -513,66 +489,25 @@ $$
 Com $\xi = 0$, recai na solução da Parte 1.
 :::
 
-::: {.column width="55%"}
-![](figures/subamortecido.svg){fig-alt="Resposta livre subamortecida com envoltórias ± a e^(−ξω_n t) e o período amortecido T_a entre dois picos."}
-:::
+### 3.6 A resposta, passo a passo
 
-::::
+```{=html}
+<iframe src="animations/subamortecido.html" title="Resposta livre subamortecida"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
 ### 3.7 Efeito de pequenos amortecimentos
 
-![](figures/decaimento-xi.svg){fig-alt="Vibração livre com u_o não nulo e v_o nulo, para ξ = 0,01, 0,03 e 0,05, ao longo de 10 períodos." width="78%" fig-align="center" .nostretch}
+```{=html}
+<iframe src="animations/pequenos-xi.html" title="Efeito de pequenos amortecimentos"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-- Para $\xi \le 0{,}1$: $\omega_a \ge 0{,}995\,\omega_n$, então **$\omega_a \approx \omega_n$** na prática.
-- Mas o amortecimento **decide** quanto tempo a vibração dura.
+### 3.8 Valores usuais de $\xi$
 
-### 3.8 Decremento logarítmico
-
-:::: {.columns}
-
-::: {.column width="45%" .smaller-text}
-Razão entre dois picos separados por um ciclo ($t_2 = t_1 + T_a$). Os cossenos são iguais e se cancelam:
-
-$$
-\delta = \ln\frac{u_1}{u_2}
-= \ln\frac{e^{-\xi\omega_n t_1}}{e^{-\xi\omega_n (t_1 + T_a)}}
-= \xi\omega_n T_a
-$$
-
-$$
-\boxed{\delta = \frac{2\pi\xi}{\sqrt{1 - \xi^2}} \approx 2\pi\xi}
-$$
-
-Com $j$ ciclos (mais preciso para $\xi$ pequeno):
-
-$$
-\xi \approx \frac{1}{2\pi j}\ln\frac{u_1}{u_{1+j}}
-$$
-
-Vale também com **acelerações**.
-:::
-
-::: {.column width="55%"}
-![](figures/decremento.svg){fig-alt="Vibração livre com os picos u_1, u_2 e u_(1+j) marcados sobre a envoltória e o intervalo j T_a."}
-:::
-
-::::
-
-### 3.9 Meia amplitude e valores usuais
+O amortecimento não se calcula: adotam-se valores medidos em estruturas semelhantes (literatura e normas).
 
 ::: {.smaller-text}
-**Meia amplitude.** Na envoltória $u^* = a\,e^{-\xi\omega_n t}$, conte os $N$ ciclos até a amplitude cair à metade:
-
-$$
-\frac{u_1^*}{u_2^*} = e^{\xi\omega_n N T_a} = 2
-\;\rightarrow\;
-\frac{2\pi\xi N}{\sqrt{1 - \xi^2}} = \ln 2
-\;\rightarrow\;
-\xi \approx \frac{\ln 2}{2\pi N} \approx \frac{0{,}11}{N}
-$$
-:::
-
-::: {.smallest-text}
 | Estrutura | $\xi$ |
 |---|---|
 | Edifícios até ~100 m (concreto / aço) | 0,020–0,030 / 0,015–0,025 |
@@ -584,7 +519,7 @@ $$
 :::
 
 ::: aside
-Soriano, §3-5.2 e Tabela 3-5.1.
+Soriano, Tabela 3-5.1 (Bachmann et al., 1995; Chopra, 2007).
 :::
 
 ## 4 Vibração forçada amortecida

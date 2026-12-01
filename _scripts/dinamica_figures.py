@@ -927,16 +927,115 @@ def part2_animations():
                  "Resposta ressonante sem amortecimento crescendo ciclo a ciclo com envoltória linear", generator=GEN)
 
 
+def part3_animations():
+    D = 'class="draw"'
+    # 1) roots in the complex plane and the free response, as ξ grows
+    cp = Axes(60, 50, 340, 290, xlim=(-4.1, 0.4), ylim=(-1.92, 1.92))
+    tr = Axes(470, 50, 460, 290, xlim=(0, 20), ylim=(-1.05, 1.1))
+    l, t, w, h = cp.l, cp.t, cp.w, cp.h
+    ox, oy = cp.px(0, 0)
+    base = (f'<line x1="{l}" y1="{oy:.1f}" x2="{l + w}" y2="{oy:.1f}" stroke="{AXIS}" stroke-width="1.5"/>'
+            f'<line x1="{ox:.1f}" y1="{t}" x2="{ox:.1f}" y2="{t + h}" stroke="{AXIS}" stroke-width="1.5"/>'
+            + text(l + w, oy + 22, "Re(p) / ω_n", 14, MUTED, "end", 600)
+            + text(ox + 8, t + 10, "Im(p) / ω_n", 14, MUTED, "start", 600))
+    R = ox - cp.px(-1, 0)[0]
+    base += f'<path d="M{ox:.1f} {oy - R:.1f} A{R:.1f} {R:.1f} 0 0 0 {ox:.1f} {oy + R:.1f}" fill="none" stroke="{GRID}" stroke-width="2" stroke-dasharray="6 5"/>'
+    base += text(cp.px(-1, 0)[0], oy + 22, "−1", 12, MUTED, "middle") + text(cp.px(-2, 0)[0], oy + 22, "−2", 12, MUTED, "middle") + text(cp.px(-3, 0)[0], oy + 22, "−3", 12, MUTED, "middle")
+    base += zero_axes(tr, "ω_n t", "u(t) / u_o", xticks=[5, 10, 15, 20], yticks=[-1, 1])
+    body = step(1, base)
+    tt = np.linspace(0, 20, 900)
+    cases = [(0.0, MUTED, "ξ = 0"), (0.1, BLUE, "ξ = 0,1"), (0.4, TEAL, "ξ = 0,4"), (1.0, AMBER, "ξ = 1 (crítico)"), (2.0, RED, "ξ = 2")]
+    allc = ""
+    for k, (xi, col, lab) in enumerate(cases):
+        if xi < 1:
+            roots = [(-xi, math.sqrt(1 - xi ** 2)), (-xi, -math.sqrt(1 - xi ** 2))]
+        elif xi == 1:
+            roots = [(-1.0, 0.0)]
+        else:
+            q = math.sqrt(xi ** 2 - 1)
+            roots = [(-xi + q, 0.0), (-xi - q, 0.0)]
+        mk = "".join(f'<circle cx="{cp.px(a, b)[0]:.1f}" cy="{cp.px(a, b)[1]:.1f}" r="8" fill="{col}" stroke="#fff" stroke-width="2"/>' for a, b in roots)
+        uu = free_damped(tt, 1.0, xi, 1, 0)
+        cur = curve(tr, tt, uu, col, 3.2, None, D)
+        allc += curve(tr, tt, uu, col, 2.4)
+        body += step(k + 2, mk + cur + text(tr.l + tr.w, tr.t - 14, lab, 16, col, "end", 800), until=k + 2)
+    body += step(len(cases) + 2, allc + legend([(lab, col, None) for _, col, lab in cases], cp.l + 10, cp.t + 10, 20))
+    steps = [
+        ("Raízes e resposta", "p₁,₂ = −ξω_n ± ω_n√(ξ² − 1). À esquerda, as raízes no plano complexo; à direita, u(t) com u_o ≠ 0 e v_o = 0."),
+        ("ξ = 0", "Raízes imaginárias puras ±iω_n: oscilação harmônica que não decai (Parte 1)."),
+        ("ξ = 0,1: subcrítico", "Raízes complexas −ξω_n ± iω_a sobre o círculo de raio ω_n: a parte real faz decair, a imaginária faz oscilar."),
+        ("ξ = 0,4", "As raízes deslizam pelo círculo: decaimento mais rápido e frequência ω_a menor."),
+        ("ξ = 1: crítico", "As raízes se encontram em −ω_n (raiz dupla): o menor amortecimento sem oscilação."),
+        ("ξ = 2: supercrítico", "Raízes reais e negativas: sem oscilação e retorno mais lento que no crítico."),
+        ("Comparação", "Estruturas têm ξ ≈ 0,01 a 0,1: estão sempre no caso subcrítico."),
+    ]
+    stepper_page(ANIM / "raizes.html", "Raízes e casos de amortecimento", "0 0 1000 400", body, steps,
+                 "Raízes da equação característica no plano complexo e a resposta livre para ξ de 0 a 2", generator=GEN)
+
+    # 2) underdamped response built piece by piece
+    wn, xi, uo, vo = 2 * PI, 0.06, 0.6, 3.0
+    wa = wn * math.sqrt(1 - xi ** 2)
+    a = math.hypot(uo, (uo * xi * wn + vo) / wa)
+    t = np.linspace(0, 5, 1500)
+    u = free_damped(t, wn, xi, uo, vo)
+    ax = Axes(90, 40, 820, 300, xlim=(0, 5), ylim=(-1.15, 1.85))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t)", xticks=[1, 2, 3, 4, 5]))
+    und = uo * np.cos(wn * t) + vo / wn * np.sin(wn * t)
+    body += step(2, curve(ax, t, und, MUTED, 2, "6 5", D) + text(ax.l + 120, ax.t + 6, "sem amortecimento (amplitude a constante)", 15, MUTED, weight=700))
+    env = a * np.exp(-xi * wn * t)
+    body += step(3, curve(ax, t, env, RED, 2.5, "8 5", D) + curve(ax, t, -env, RED, 2.5, "8 5", D)
+                 + text(ax.l + 120, ax.t + 26, "envoltória ± a e^(−ξω_n t)", 15, RED, weight=700))
+    body += step(4, curve(ax, t, u, BLUE, 3.5, None, D) + text(ax.l + 120, ax.t + 46, "u(t) = a e^(−ξω_n t) cos(ω_a t − φ)", 15, BLUE, weight=700))
+    du = np.diff(u)
+    peaks = t[1:-1][(du[:-1] > 0) & (du[1:] <= 0)]
+    p1, p2 = peaks[0], peaks[1]
+    y = ax.px(0, -1.05)[1]
+    x1, x2 = ax.px(p1, 0)[0], ax.px(p2, 0)[0]
+    body += step(5, vline(ax, p1, TEAL, "3 4") + vline(ax, p2, TEAL, "3 4")
+                 + f'<path d="M{x1:.1f} {y:.1f} H{x2:.1f}" stroke="{TEAL}" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>'
+                 + text((x1 + x2) / 2, y - 8, "T_a = T_n/√(1 − ξ²)", 14, TEAL, "middle", 700))
+    pk = ""
+    for k in range(4):
+        tp = peaks[k]
+        up = float(np.interp(tp, t, u))
+        X, Y = ax.px(tp, up)
+        pk += f'<circle cx="{X:.1f}" cy="{Y:.1f}" r="6" fill="{PURPLE}" stroke="#fff" stroke-width="1.5"/>'
+    body += step(6, pk + text(ax.l + 120, ax.t + 66, "picos sucessivos: razão constante e^(ξω_n T_a)", 15, PURPLE, weight=700))
+    steps = [
+        ("Vibração livre subamortecida", "Mesmas condições iniciais u_o e v_o, agora com ξ = 0,06."),
+        ("Referência sem amortecimento", "Com ξ = 0, a resposta oscilaria com amplitude a constante (Parte 1)."),
+        ("A envoltória", "O fator e^(−ξω_n t) faz a amplitude decair exponencialmente."),
+        ("A resposta", "A oscilação fica contida na envoltória: u(t) = a e^(−ξω_n t) cos(ω_a t − φ)."),
+        ("Período amortecido", "Os picos se repetem a cada T_a = 2π/ω_a, ligeiramente maior que T_n."),
+        ("Decaimento constante", "A cada ciclo, a amplitude é dividida pelo mesmo fator e^(ξω_n T_a) ≈ e^(2πξ)."),
+    ]
+    stepper_page(ANIM / "subamortecido.html", "Resposta livre subamortecida", "0 0 1000 400", ARROW + body, steps,
+                 "Resposta livre subamortecida construída: referência sem amortecimento, envoltória exponencial, resposta, período amortecido e picos", generator=GEN)
+
+    # 3) small damping ratios, one at a time
+    t = np.linspace(0, 10, 3000)
+    ax = Axes(90, 40, 820, 300, xlim=(0, 10), ylim=(-1.05, 1.2))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t) / u_o", xticks=[2, 4, 6, 8, 10], yticks=[-1, 1]))
+    for k, (xi, col) in enumerate([(0.01, BLUE), (0.03, TEAL), (0.05, AMBER)]):
+        body += step(k + 2, curve(ax, t, free_damped(t, 2 * PI, xi, 1, 0), col, 2.2, None, D)
+                     + text(ax.l + 120 + 160 * k, ax.t + 6, f"ξ = {str(xi).replace('.', ',')}", 16, col, weight=800))
+    steps = [
+        ("Amortecimentos usuais", "u_o ≠ 0 e v_o = 0, ao longo de 10 períodos."),
+        ("ξ = 0,01", "Após 10 ciclos, a amplitude ainda é cerca de 53% da inicial (e^(−2π·0,01·10))."),
+        ("ξ = 0,03", "Cerca de 15% após 10 ciclos."),
+        ("ξ = 0,05", "Cerca de 4% após 10 ciclos. O período quase não muda: ω_a ≥ 0,995ω_n para ξ ≤ 0,1."),
+    ]
+    stepper_page(ANIM / "pequenos-xi.html", "Efeito de pequenos amortecimentos", "0 0 1000 400", body, steps,
+                 "Vibração livre para ξ = 0,01, 0,03 e 0,05 desenhadas uma a uma", generator=GEN)
+
+
 if __name__ == "__main__":
     model_figures()
     frame_animation()
     free_response_animation()
     normalized_derivatives()
     part2_animations()
-    damping_cases()
-    underdamped_envelope()
-    log_decrement()
-    decay_xi()
+    part3_animations()
     composition_damped()
     resonance_damped()
     amplification_damped()
