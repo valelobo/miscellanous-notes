@@ -4,7 +4,7 @@ subtitle: "Oscilador simples: vibração livre e forçada, sem e com amortecimen
 author: "Leon Lobo"
 # Conventions (same as the ML course):
 # - "## 1 Title" = part (section slide); "### 1.1 Title" = one slide;
-#   "### Title {.unlisted}" = extra slide in the current topic.
+#   Every slide is numbered in sequence within its part.
 # - Notation of the reference book (Soriano): u(t), u_o, v_o, ω_n, ω_a, ξ,
 #   r = ω/ω_n, u_est = f_o/k, A_d, φ.
 # - Figures and animations come from _scripts/dinamica_figures.py.
@@ -68,7 +68,7 @@ $$
 
 ::::
 
-### Um modelo, quatro casos {.unlisted}
+### 1.3 Um modelo, quatro casos
 
 Cada parte da apresentação é a **mesma equação** com alguns termos anulados:
 
@@ -83,7 +83,7 @@ Cada parte da apresentação é a **mesma equação** com alguns termos anulados
 
 Começamos pelo caso mais simples: $c = 0$ e $f = 0$.
 
-### 1.3 Solução exponencial
+### 1.4 Solução exponencial
 
 $$
 m\ddot u + k u = 0
@@ -104,7 +104,7 @@ $$
 u(t) = b_1\,e^{i\omega_n t} + b_2\,e^{-i\omega_n t}
 $$
 
-### Identidade de Euler {.unlisted}
+### 1.5 Identidade de Euler
 
 ::: {.smaller-text}
 Séries de Taylor em torno de $\theta = 0$.
@@ -130,7 +130,7 @@ $$
 (a série de $e^{x}$ com $x = i\theta$), logo $\;\boxed{e^{\pm i\theta} = \cos\theta \pm i\sin\theta}$
 :::
 
-### De exponenciais a seno e cosseno {.unlisted}
+### 1.6 De exponenciais a seno e cosseno
 
 Substituindo $e^{\pm i\omega_n t} = \cos(\omega_n t) \pm i\sin(\omega_n t)$ na solução geral:
 
@@ -150,7 +150,7 @@ $$
 \boxed{u(t) = a_1\cos(\omega_n t) + a_2\sin(\omega_n t)}
 $$
 
-### Condições iniciais, período e frequência {.unlisted}
+### 1.7 Condições iniciais, período e frequência
 
 Com $u(0) = u_o$ e $\dot u(0) = v_o$:
 
@@ -171,7 +171,7 @@ $$
 Soriano, §2-2.
 :::
 
-### Amplitude e ângulo de fase {.unlisted}
+### 1.8 Amplitude e ângulo de fase
 
 Escrevendo os coeficientes como as componentes de um vetor de módulo $a$ e ângulo $\phi$:
 
@@ -195,14 +195,14 @@ $$
 
 **Movimento harmônico simples**: amplitude $a$ e ângulo de fase $\phi$, ambos fixados pelas condições iniciais.
 
-### A resposta, elemento por elemento {.unlisted}
+### 1.9 A resposta, elemento por elemento
 
 ```{=html}
 <iframe src="animations/resposta-livre.html" title="Resposta livre não amortecida"
         width="100%" height="590" loading="lazy" allowfullscreen></iframe>
 ```
 
-### Velocidade e aceleração {.unlisted}
+### 1.10 Velocidade e aceleração
 
 :::: {.columns}
 
@@ -228,7 +228,7 @@ $$
 
 ::::
 
-### Quando um é nulo, o outro é extremo {.unlisted}
+### 1.11 Quando um é nulo, o outro é extremo
 
 :::: {.columns}
 
@@ -254,7 +254,7 @@ Com $v_o = 0$ ($\phi = 0$):
 - **Passagem pela posição neutra** ($u = 0$): a velocidade é **máxima** e a aceleração é **nula**; toda a energia é cinética.
 :::
 
-### Energia: outro caminho até a equação de movimento {.unlisted}
+### 1.12 Energia: outro caminho até a equação de movimento
 
 ::: {.smaller-text}
 Energia mecânica = cinética (massa) + potencial elástica (mola):
@@ -308,7 +308,7 @@ $$
 \boxed{u_p(t) = \frac{u_{est}}{1 - r^2}\cos(\omega t)},\qquad r \neq 1
 $$
 
-### Solução completa {.unlisted}
+### 2.2 Solução completa
 
 Complementar (Parte 1) + particular:
 
@@ -327,14 +327,14 @@ $$
 - Duas frequências: $\omega_n$ (livre) e $\omega$ (forçada).
 - Sem amortecimento, a parcela livre **não desaparece**.
 
-### A soma, passo a passo {.unlisted}
+### 2.3 A soma, passo a passo
 
 ```{=html}
 <iframe src="animations/composicao.html" title="Solução completa sob força harmônica"
         width="100%" height="580" loading="lazy" allowfullscreen></iframe>
 ```
 
-### 2.2 Fator de amplificação dinâmica
+### 2.4 Fator de amplificação dinâmica
 
 Quantas vezes a amplitude dinâmica supera o deslocamento estático:
 
@@ -347,14 +347,14 @@ $$
 - $r = \sqrt2$: $A_d = 1$; para $r > \sqrt2$, $A_d < 1$.
 - Para $r > 1$, $1 - r^2 < 0$: a resposta tem sinal **oposto** ao da força (oposição de fase).
 
-### Varrendo a razão de frequências {.unlisted}
+### 2.5 Varrendo a razão de frequências
 
 ```{=html}
 <iframe src="animations/varredura-r.html" title="Fator de amplificação dinâmica"
         width="100%" height="580" loading="lazy" allowfullscreen></iframe>
 ```
 
-### 2.3 Ressonância ($r = 1$)
+### 2.6 Ressonância ($r = 1$)
 
 Com $\omega = \omega_n$, $\cos(\omega_n t)$ já resolve a homogênea: tenta-se $\;u_p(t) = C\,t\sin(\omega_n t)$.
 
@@ -376,7 +376,7 @@ A amplitude cresce **linearmente** com o tempo.
 Dedução complementar ao livro, que trata a ressonância como o caso em que a solução particular não existe.
 :::
 
-### A ressonância no tempo {.unlisted}
+### 2.7 A ressonância no tempo
 
 ```{=html}
 <iframe src="animations/ressonancia.html" title="Ressonância sem amortecimento"
@@ -445,7 +445,7 @@ $$
 Soriano, §3-3.
 :::
 
-### Três casos {.unlisted}
+### 3.4 Três casos
 
 :::: {.columns}
 
@@ -462,7 +462,7 @@ Soriano, §3-3.
 
 ::::
 
-### 3.4 Oscilador subamortecido
+### 3.5 Oscilador subamortecido
 
 Para $\xi < 1$ as raízes são **complexas conjugadas**:
 
@@ -485,7 +485,7 @@ $$
 
 Com $u(0) = u_o$ e $\dot u(0) = v_o$: $\;a_1 = u_o$, $\;a_2 = \dfrac{u_o\xi\omega_n + v_o}{\omega_a}$.
 
-### Resposta livre subamortecida {.unlisted}
+### 3.6 Resposta livre subamortecida
 
 :::: {.columns}
 
@@ -519,14 +519,14 @@ Com $\xi = 0$, recai na solução da Parte 1.
 
 ::::
 
-### Efeito de pequenos amortecimentos {.unlisted}
+### 3.7 Efeito de pequenos amortecimentos
 
 ![](figures/decaimento-xi.svg){fig-alt="Vibração livre com u_o não nulo e v_o nulo, para ξ = 0,01, 0,03 e 0,05, ao longo de 10 períodos." width="78%" fig-align="center" .nostretch}
 
 - Para $\xi \le 0{,}1$: $\omega_a \ge 0{,}995\,\omega_n$, então **$\omega_a \approx \omega_n$** na prática.
 - Mas o amortecimento **decide** quanto tempo a vibração dura.
 
-### 3.5 Decremento logarítmico
+### 3.8 Decremento logarítmico
 
 :::: {.columns}
 
@@ -558,7 +558,7 @@ Vale também com **acelerações**.
 
 ::::
 
-### Meia amplitude e valores usuais {.unlisted}
+### 3.9 Meia amplitude e valores usuais
 
 ::: {.smaller-text}
 **Meia amplitude.** Na envoltória $u^* = a\,e^{-\xi\omega_n t}$, conte os $N$ ciclos até a amplitude cair à metade:
@@ -614,7 +614,7 @@ $$
 Soriano, §3-4.
 :::
 
-### Em função de $r$ e $\xi$ {.unlisted}
+### 4.2 Em função de $r$ e $\xi$
 
 Dividindo por $k$, com $c/k = 2\xi/\omega_n$, $r = \omega/\omega_n$ e $u_{est} = f_o/k$:
 
@@ -636,14 +636,14 @@ a_1 = u_o - a_p\cos\phi,
 a_2 = \frac{1}{\omega_a}\big(v_o + a_1\xi\omega_n - a_p\,\omega\sin\phi\big)
 $$
 
-### Regime transiente e permanente {.unlisted}
+### 4.3 Regime transiente e permanente
 
 ![](figures/composicao-amortecida.svg){fig-alt="Solução particular, complementar e completa com ξ = 0,08 e r = 0,6: a parcela complementar decai e a completa tende à particular." width="82%" fig-align="center" .nostretch}
 
 - A parcela **complementar** decai com $e^{-\xi\omega_n t}$: é o **regime transiente**.
 - A **particular** permanece, com a frequência da força e defasada de $\phi$: é o **regime permanente**, o que interessa na prática.
 
-### Resposta ressonante {.unlisted}
+### 4.4 Resposta ressonante
 
 :::: {.columns}
 
@@ -665,7 +665,7 @@ $$
 
 ::::
 
-### 4.2 Fator de amplificação dinâmica
+### 4.5 Fator de amplificação dinâmica
 
 :::: {.columns}
 
@@ -693,7 +693,7 @@ $$
 
 ::::
 
-### Ângulo de fase e as três regiões {.unlisted}
+### 4.6 Ângulo de fase e as três regiões
 
 :::: {.columns}
 
@@ -710,7 +710,7 @@ $$
 
 ::::
 
-### Método da meia potência {.unlisted}
+### 4.7 Método da meia potência
 
 :::: {.columns}
 
@@ -748,7 +748,7 @@ Não exige conhecer $k$ nem $u_{est}$.
 Soriano, §3-5.3.
 :::
 
-### Amortecimento viscoso equivalente {.unlisted}
+### 4.8 Amortecimento viscoso equivalente
 
 :::: {.columns}
 
@@ -775,7 +775,7 @@ Igualando energias por ciclo: $\;c_{eq} = \dfrac{E_d}{\pi\omega a_p^2}$.
 Soriano, §3-5.5.
 :::
 
-### Transmissão de vibração: movimento da base {.unlisted}
+### 4.9 Transmissão de vibração: movimento da base
 
 :::: {.columns}
 
@@ -806,7 +806,7 @@ $$
 
 ::::
 
-### Força transmitida e isolamento {.unlisted}
+### 4.10 Força transmitida e isolamento
 
 :::: {.columns}
 
@@ -835,7 +835,7 @@ $$
 
 ::::
 
-### 4.3 Força periódica: série de Fourier
+### 4.11 Força periódica: série de Fourier
 
 Força com **período fundamental** $T_o$, $f(t + qT_o) = f(t)$, e $\omega_o = 2\pi/T_o$:
 
@@ -858,14 +858,14 @@ $$
 Soriano, §3-6.
 :::
 
-### Harmônicos de uma onda quadrada {.unlisted}
+### 4.12 Harmônicos de uma onda quadrada
 
 ```{=html}
 <iframe src="animations/fourier.html" title="Série de Fourier de uma onda quadrada"
         width="100%" height="560" loading="lazy" allowfullscreen></iframe>
 ```
 
-### Resposta em regime permanente {.unlisted}
+### 4.13 Resposta em regime permanente
 
 Sistema **linear**: a resposta é a **soma** das respostas a cada harmônico, cada um com seu $r_q = q\omega_o/\omega_n$:
 
@@ -886,7 +886,7 @@ $$
 - Na prática, bastam os **primeiros** harmônicos, cujos coeficientes são maiores.
 - **Ressonância** quando algum $q\omega_o \approx \omega_n$, relevante só para os primeiros $q$.
 
-### 4.4 Força aperiódica: integral de Duhamel
+### 4.14 Força aperiódica: integral de Duhamel
 
 :::: {.columns}
 
@@ -926,14 +926,14 @@ $$
 Soriano, §3-7.1.
 :::
 
-### Duhamel passo a passo {.unlisted}
+### 4.15 Duhamel passo a passo
 
 ```{=html}
 <iframe src="animations/duhamel.html" title="Integral de Duhamel"
         width="100%" height="590" loading="lazy" allowfullscreen></iframe>
 ```
 
-### Força em degrau {.unlisted}
+### 4.16 Força em degrau
 
 :::: {.columns}
 
@@ -964,7 +964,7 @@ Uma carga aplicada **subitamente** dá o **dobro** do deslocamento estático.
 
 ::::
 
-### Segmentos lineares: solução exata passo a passo {.unlisted}
+### 4.17 Segmentos lineares: solução exata passo a passo
 
 :::: {.columns}
 
@@ -1001,7 +1001,7 @@ Os coeficientes dependem só de $m, \xi, \omega_n, \Delta t$: são calculados **
 Soriano, §3-7.2, Eqs. 3-7.23 a 3-7.25.
 :::
 
-### 4.5 Integração numérica: diferença finita central
+### 4.18 Integração numérica: diferença finita central
 
 ::: {.smaller-text}
 Aproximações das derivadas em $t_i$:
@@ -1027,7 +1027,7 @@ $$
 Soriano, §3-7.3.1.
 :::
 
-### Método de Newmark (aceleração média) {.unlisted}
+### 4.19 Método de Newmark (aceleração média)
 
 ::: {.smaller-text}
 Aceleração **constante** no passo, igual à média $\tfrac12(\ddot u_{i-1} + \ddot u_i)$. Integrando:
@@ -1054,7 +1054,7 @@ $$
 Soriano, §3-7.3.2 e 3-7.3.3.
 :::
 
-### Precisão depende de $\Delta t$ {.unlisted}
+### 4.20 Precisão depende de $\Delta t$
 
 ![](figures/integracao-numerica.svg){fig-alt="Diferença finita central e Newmark comparados com a solução exata sob força harmônica: com Δt = 0,2 s há erro de amplitude e de período; com Δt = 0,02 s as curvas coincidem." width="62%" fig-align="center" .nostretch}
 
