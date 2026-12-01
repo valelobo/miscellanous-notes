@@ -929,48 +929,30 @@ def part2_animations():
 
 def part3_animations():
     D = 'class="draw"'
-    # 1) roots in the complex plane and the free response, as ξ grows
-    cp = Axes(60, 50, 340, 290, xlim=(-4.1, 0.4), ylim=(-1.92, 1.92))
-    tr = Axes(470, 50, 460, 290, xlim=(0, 20), ylim=(-1.05, 1.1))
-    l, t, w, h = cp.l, cp.t, cp.w, cp.h
-    ox, oy = cp.px(0, 0)
-    base = (f'<line x1="{l}" y1="{oy:.1f}" x2="{l + w}" y2="{oy:.1f}" stroke="{AXIS}" stroke-width="1.5"/>'
-            f'<line x1="{ox:.1f}" y1="{t}" x2="{ox:.1f}" y2="{t + h}" stroke="{AXIS}" stroke-width="1.5"/>'
-            + text(l + w, oy + 22, "Re(p) / ω_n", 14, MUTED, "end", 600)
-            + text(ox + 8, t + 10, "Im(p) / ω_n", 14, MUTED, "start", 600))
-    R = ox - cp.px(-1, 0)[0]
-    base += f'<path d="M{ox:.1f} {oy - R:.1f} A{R:.1f} {R:.1f} 0 0 0 {ox:.1f} {oy + R:.1f}" fill="none" stroke="{GRID}" stroke-width="2" stroke-dasharray="6 5"/>'
-    base += text(cp.px(-1, 0)[0], oy + 22, "−1", 12, MUTED, "middle") + text(cp.px(-2, 0)[0], oy + 22, "−2", 12, MUTED, "middle") + text(cp.px(-3, 0)[0], oy + 22, "−3", 12, MUTED, "middle")
-    base += zero_axes(tr, "ω_n t", "u(t) / u_o", xticks=[5, 10, 15, 20], yticks=[-1, 1])
-    body = step(1, base)
+    # 1) the free response as ξ grows
+    tr = Axes(90, 70, 820, 270, xlim=(0, 20), ylim=(-1.05, 1.1))
+    body = step(1, zero_axes(tr, "ω_n t", "u(t) / u_o", xticks=[5, 10, 15, 20], yticks=[-1, 1]))
     tt = np.linspace(0, 20, 900)
     cases = [(0.0, MUTED, "ξ = 0"), (0.1, BLUE, "ξ = 0,1"), (0.4, TEAL, "ξ = 0,4"), (1.0, AMBER, "ξ = 1 (crítico)"), (2.0, RED, "ξ = 2")]
     allc = ""
     for k, (xi, col, lab) in enumerate(cases):
-        if xi < 1:
-            roots = [(-xi, math.sqrt(1 - xi ** 2)), (-xi, -math.sqrt(1 - xi ** 2))]
-        elif xi == 1:
-            roots = [(-1.0, 0.0)]
-        else:
-            q = math.sqrt(xi ** 2 - 1)
-            roots = [(-xi + q, 0.0), (-xi - q, 0.0)]
-        mk = "".join(f'<circle cx="{cp.px(a, b)[0]:.1f}" cy="{cp.px(a, b)[1]:.1f}" r="8" fill="{col}" stroke="#fff" stroke-width="2"/>' for a, b in roots)
         uu = free_damped(tt, 1.0, xi, 1, 0)
-        cur = curve(tr, tt, uu, col, 3.2, None, D)
         allc += curve(tr, tt, uu, col, 2.4)
-        body += step(k + 2, mk + cur + text(tr.l + tr.w, tr.t - 14, lab, 16, col, "end", 800), until=k + 2)
-    body += step(len(cases) + 2, allc + legend([(lab, col, None) for _, col, lab in cases], cp.l + 10, cp.t + 10, 20))
+        body += step(k + 2, curve(tr, tt, uu, col, 3.2, None, D) + text(tr.l + tr.w, tr.t - 14, lab, 16, col, "end", 800), until=k + 2)
+    row = "".join(f'<line x1="{tr.l + 150 * k}" y1="{tr.t - 44}" x2="{tr.l + 150 * k + 26}" y2="{tr.t - 44}" stroke="{col}" stroke-width="3"/>'
+                  + text(tr.l + 150 * k + 32, tr.t - 39, lab, 14, INK) for k, (_, col, lab) in enumerate(cases))
+    body += step(len(cases) + 2, allc + row)
     steps = [
-        ("Raízes e resposta", "p₁,₂ = −ξω_n ± ω_n√(ξ² − 1). À esquerda, as raízes no plano complexo; à direita, u(t) com u_o ≠ 0 e v_o = 0."),
-        ("ξ = 0", "Raízes imaginárias puras ±iω_n: oscilação harmônica que não decai (Parte 1)."),
-        ("ξ = 0,1: subcrítico", "Raízes complexas −ξω_n ± iω_a sobre o círculo de raio ω_n: a parte real faz decair, a imaginária faz oscilar."),
-        ("ξ = 0,4", "As raízes deslizam pelo círculo: decaimento mais rápido e frequência ω_a menor."),
-        ("ξ = 1: crítico", "As raízes se encontram em −ω_n (raiz dupla): o menor amortecimento sem oscilação."),
-        ("ξ = 2: supercrítico", "Raízes reais e negativas: sem oscilação e retorno mais lento que no crítico."),
+        ("O efeito de ξ", "Resposta livre com u_o ≠ 0 e v_o = 0 para valores crescentes da razão de amortecimento."),
+        ("ξ = 0", "Sem amortecimento: oscilação harmônica que não decai (Parte 1)."),
+        ("ξ = 0,1: subcrítico", "Raízes complexas: a resposta oscila (com ω_a) e decai (com e^(−ξω_n t))."),
+        ("ξ = 0,4", "Decaimento bem mais rápido; a oscilação quase some após dois ciclos."),
+        ("ξ = 1: crítico", "Raiz dupla: o menor amortecimento que retorna à posição neutra sem oscilar."),
+        ("ξ = 2: supercrítico", "Raízes reais: também não oscila, mas retorna mais lentamente que no caso crítico."),
         ("Comparação", "Estruturas têm ξ ≈ 0,01 a 0,1: estão sempre no caso subcrítico."),
     ]
-    stepper_page(ANIM / "raizes.html", "Raízes e casos de amortecimento", "0 0 1000 400", body, steps,
-                 "Raízes da equação característica no plano complexo e a resposta livre para ξ de 0 a 2", generator=GEN)
+    stepper_page(ANIM / "raizes.html", "Os três casos de amortecimento", "0 0 1000 400", body, steps,
+                 "Resposta livre para ξ de 0 a 2: subcrítico, crítico e supercrítico", generator=GEN)
 
     # 2) underdamped response built piece by piece
     wn, xi, uo, vo = 2 * PI, 0.06, 0.6, 3.0

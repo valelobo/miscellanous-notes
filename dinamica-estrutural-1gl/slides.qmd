@@ -429,10 +429,10 @@ $$
 Soriano, §3-3.
 :::
 
-### 3.3 Raízes e os três casos
+### 3.3 Os três casos
 
 ```{=html}
-<iframe src="animations/raizes.html" title="Raízes e casos de amortecimento"
+<iframe src="animations/raizes.html" title="Os três casos de amortecimento"
         width="100%" height="580" loading="lazy" allowfullscreen></iframe>
 ```
 
