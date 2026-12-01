@@ -573,34 +573,31 @@ $$
 
 ### 4.3 Regime transiente e permanente
 
-![](figures/composicao-amortecida.svg){fig-alt="Solução particular, complementar e completa com ξ = 0,08 e r = 0,6: a parcela complementar decai e a completa tende à particular." width="82%" fig-align="center" .nostretch}
-
-- A parcela **complementar** decai com $e^{-\xi\omega_n t}$: é o **regime transiente**.
-- A **particular** permanece, com a frequência da força e defasada de $\phi$: é o **regime permanente**, o que interessa na prática.
+```{=html}
+<iframe src="animations/transiente.html" title="Regime transiente e permanente"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
 ### 4.4 Resposta ressonante
 
-:::: {.columns}
-
-::: {.column width="42%" .smaller-text}
 Com $\omega = \omega_n$ ($r = 1$, $\phi = 90°$) e condições iniciais nulas:
 
 $$
 u(t) = \frac{f_o}{2\xi k}\Big(\sin(\omega_n t) - e^{-\xi\omega_n t}\frac{\sin(\omega_a t)}{\sqrt{1 - \xi^2}}\Big)
 $$
 
-- A amplitude cresce, mas é **limitada** a $\dfrac{u_{est}}{2\xi}$.
-- Com $\xi = 0{,}03$: $\approx 16{,}7\,u_{est}$.
-- Em respostas curtas, o amortecimento quase não importa: as curvas para diferentes $\xi$ quase coincidem nos primeiros ciclos.
-:::
+- A parcela exponencial desaparece: em regime, $u(t) \to \dfrac{u_{est}}{2\xi}\sin(\omega_n t)$.
+- A amplitude cresce, mas é **limitada** a $\dfrac{u_{est}}{2\xi}$: com $\xi = 0{,}05$, $10\,u_{est}$; com $\xi = 0{,}03$, $\approx 16{,}7\,u_{est}$.
+- Nos primeiros ciclos, o amortecimento quase não importa: o crescimento é praticamente o do caso não amortecido.
 
-::: {.column width="58%"}
-![](figures/ressonancia-amortecida.svg){fig-alt="Resposta ressonante com ξ = 0,03: oscilação crescente com envoltória que tende a 1/(2ξ)."}
-:::
+### 4.5 A ressonância no tempo
 
-::::
+```{=html}
+<iframe src="animations/ressonancia-amortecida.html" title="Ressonância com amortecimento"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
-### 4.5 Fator de amplificação dinâmica
+### 4.6 Fator de amplificação dinâmica
 
 :::: {.columns}
 
@@ -628,7 +625,14 @@ $$
 
 ::::
 
-### 4.6 Ângulo de fase e as três regiões
+### 4.7 Amplitude e fase, variando $r$
+
+```{=html}
+<iframe src="animations/varredura-amortecida.html" title="Amplitude e fase com amortecimento"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
+
+### 4.8 Ângulo de fase e as três regiões
 
 :::: {.columns}
 
@@ -645,132 +649,7 @@ $$
 
 ::::
 
-### 4.7 Método da meia potência
-
-:::: {.columns}
-
-::: {.column width="46%" .smaller-text}
-Frequências $\omega_1 < \omega_n < \omega_2$ em que $a_p = a_{p,máx}/\sqrt2$, com $a_{p,máx} \approx \dfrac{f_o}{2k\xi}$:
-
-$$
-\frac{1}{\sqrt2}\frac{f_o}{2k\xi} = \frac{f_o}{k\sqrt{(1 - r_i^2)^2 + (2r_i\xi)^2}}
-$$
-
-$$
-r_i^4 - 2(1 - 2\xi^2)r_i^2 + (1 - 8\xi^2) = 0
-$$
-
-$$
-r_i^2 = 1 - 2\xi^2 \pm 2\xi\sqrt{1 + \xi^2} \approx 1 \pm 2\xi
-$$
-
-$$
-r_{1,2} \approx 1 \mp \xi
-\;\rightarrow\;
-\boxed{\xi \approx \frac{\omega_2 - \omega_1}{2\omega_n}}
-$$
-
-Não exige conhecer $k$ nem $u_{est}$.
-:::
-
-::: {.column width="54%"}
-![](figures/meia-potencia.svg){fig-alt="Amplitude em regime permanente versus frequência, com as frequências de meia potência ω_1 e ω_2 onde a amplitude vale a_p,máx/√2."}
-:::
-
-::::
-
-::: aside
-Soriano, §3-5.3.
-:::
-
-### 4.8 Amortecimento viscoso equivalente
-
-:::: {.columns}
-
-::: {.column width="56%" .smaller-text}
-Energia dissipada num ciclo, $E_d = \int f_a\,du = \int f_a\,\dot u\,dt$, com $\dot u = -\omega a_p\sin(\omega t - \phi)$:
-
-$$
-E_{d,visc} = c\,\omega^2 a_p^2\int_0^{2\pi/\omega}\sin^2(\omega t)\,dt = \pi c\,\omega\,a_p^2
-$$
-
-Igualando energias por ciclo: $\;c_{eq} = \dfrac{E_d}{\pi\omega a_p^2}$.
-
-- **Coulomb**: $E_d = 4\mu N a_p$, logo $c_{eq} = \dfrac{4\mu N}{\pi\omega a_p}$.
-- **Estrutural**: $E_d = \pi k\eta a_p^2$, logo $\xi_{eq} = \dfrac{\eta}{2r}$ (na ressonância, $\eta/2$).
-:::
-
-::: {.column width="44%"}
-![](figures/laco-amortecimento.svg){fig-alt="Força de amortecimento viscoso versus deslocamento em regime permanente: uma elipse cuja área é a energia dissipada por ciclo."}
-:::
-
-::::
-
-::: aside
-Soriano, §3-5.5.
-:::
-
-### 4.9 Transmissão de vibração: movimento da base
-
-:::: {.columns}
-
-::: {.column width="48%" .smaller-text}
-Base com $u_b(t)$; deslocamento relativo $w = u - u_b$:
-
-$$
-m(\ddot w + \ddot u_b) + c\dot w + k w = 0
-$$
-
-$$
-\rightarrow\; m\ddot w + c\dot w + k w = -m\ddot u_b
-$$
-
-O movimento da base equivale a uma força $-m\ddot u_b$. Com $u_b = u_{bo}\cos(\omega t)$:
-
-$$
-\frac{w_{máx}}{u_{bo}} = r^2 A_d
-\qquad
-\frac{u_{máx}}{u_{bo}} = A_d\sqrt{1 + (2r\xi)^2}
-$$
-
-:::
-
-::: {.column width="52%"}
-![](figures/deslocamento-relativo.svg){fig-alt="Fator de amplificação do deslocamento relativo versus r: parte de 0, pico perto de r = 1 e tende a 1 para r grande."}
-:::
-
-::::
-
-### 4.10 Força transmitida e isolamento
-
-:::: {.columns}
-
-::: {.column width="48%" .smaller-text}
-Máquina sob $f_o\cos(\omega t)$ sobre a base. Em regime permanente:
-
-$$
-f_{el,máx} = f_o A_d, \qquad f_{a,máx} = 2f_o\xi r A_d
-$$
-
-Defasadas de $\pi/2$, combinam-se quadraticamente:
-
-$$
-\boxed{TR = \frac{f_{máx}}{f_o} = A_d\sqrt{1 + (2r\xi)^2}}
-$$
-
-- Igual ao fator do deslocamento absoluto sob movimento da base.
-- **$r < \sqrt2$**: a força transmitida **supera** a aplicada.
-- **$r > \sqrt2$**: há **isolamento**; nesse trecho o amortecimento pouco ajuda.
-- Eficiência: $\;E = 1 - TR = \dfrac{r^2 - 2}{r^2 - 1}$ (com $\xi = 0$).
-:::
-
-::: {.column width="52%"}
-![](figures/transmissibilidade.svg){fig-alt="Transmissibilidade versus r para vários ξ: todas as curvas passam por 1 em r = √2 e ficam abaixo de 1 depois."}
-:::
-
-::::
-
-### 4.11 Força periódica: série de Fourier
+### 4.9 Força periódica: série de Fourier
 
 Força com **período fundamental** $T_o$, $f(t + qT_o) = f(t)$, e $\omega_o = 2\pi/T_o$:
 
@@ -793,14 +672,14 @@ $$
 Soriano, §3-6.
 :::
 
-### 4.12 Harmônicos de uma onda quadrada
+### 4.10 Harmônicos de uma onda quadrada
 
 ```{=html}
 <iframe src="animations/fourier.html" title="Série de Fourier de uma onda quadrada"
         width="100%" height="560" loading="lazy" allowfullscreen></iframe>
 ```
 
-### 4.13 Resposta em regime permanente
+### 4.11 Resposta em regime permanente
 
 Sistema **linear**: a resposta é a **soma** das respostas a cada harmônico, cada um com seu $r_q = q\omega_o/\omega_n$:
 
@@ -821,7 +700,14 @@ $$
 - Na prática, bastam os **primeiros** harmônicos, cujos coeficientes são maiores.
 - **Ressonância** quando algum $q\omega_o \approx \omega_n$, relevante só para os primeiros $q$.
 
-### 4.14 Força aperiódica: integral de Duhamel
+### 4.12 Um harmônico em ressonância
+
+```{=html}
+<iframe src="animations/periodica.html" title="Resposta a uma força periódica"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
+
+### 4.13 Força aperiódica: integral de Duhamel
 
 :::: {.columns}
 
@@ -861,18 +747,16 @@ $$
 Soriano, §3-7.1.
 :::
 
-### 4.15 Duhamel passo a passo
+### 4.14 Duhamel passo a passo
 
 ```{=html}
 <iframe src="animations/duhamel.html" title="Integral de Duhamel"
         width="100%" height="590" loading="lazy" allowfullscreen></iframe>
 ```
 
-### 4.16 Força em degrau
+### 4.15 Força em degrau
 
-:::: {.columns}
-
-::: {.column width="40%" .smaller-text}
+::: {.smaller-text}
 $f(\tau) = f_o$ constante a partir de $t = 0$:
 
 $$
@@ -893,11 +777,12 @@ $$
 Uma carga aplicada **subitamente** dá o **dobro** do deslocamento estático.
 :::
 
-::: {.column width="60%"}
-![](figures/degrau.svg){fig-alt="Resposta normalizada à força em degrau: sem amortecimento oscila entre 0 e 2; com amortecimento decai para 1."}
-:::
+### 4.16 Degrau, passo a passo
 
-::::
+```{=html}
+<iframe src="animations/degrau.html" title="Resposta à força em degrau"
+        width="100%" height="580" loading="lazy" allowfullscreen></iframe>
+```
 
 ### 4.17 Segmentos lineares: solução exata passo a passo
 
@@ -991,10 +876,14 @@ Soriano, §3-7.3.2 e 3-7.3.3.
 
 ### 4.20 Precisão depende de $\Delta t$
 
-![](figures/integracao-numerica.svg){fig-alt="Diferença finita central e Newmark comparados com a solução exata sob força harmônica: com Δt = 0,2 s há erro de amplitude e de período; com Δt = 0,02 s as curvas coincidem." width="62%" fig-align="center" .nostretch}
+```{=html}
+<iframe src="animations/precisao.html" title="Precisão da integração numérica"
+        width="100%" height="520" loading="lazy" allowfullscreen></iframe>
+```
 
-- Erros típicos: **instabilidade**, **amortecimento numérico** e **alongamento de período**. Todos diminuem com $\Delta t$ menor.
-- Os métodos numéricos estendem-se a comportamento **não linear** (rigidez tangente $k_t$ e iterações de Newton-Raphson) e a sistemas de vários graus de liberdade.
+::: {.notes}
+Erros típicos: instabilidade, amortecimento numérico e alongamento de período; todos diminuem com Δt menor. Os métodos estendem-se a comportamento não linear (rigidez tangente, Newton-Raphson) e a vários graus de liberdade.
+:::
 
 ## Resumo
 

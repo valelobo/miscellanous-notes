@@ -1011,6 +1011,215 @@ def part3_animations():
                  "Vibração livre para ξ = 0,01, 0,03 e 0,05 desenhadas uma a uma", generator=GEN)
 
 
+def _cd(m, c, k, f, dt, n):
+    u = np.zeros(n)
+    a0 = f[0] / m
+    prev = a0 * dt ** 2 / 2
+    mp = m / dt ** 2 + c / (2 * dt)
+    for i in range(n - 1):
+        fp = f[i] - (k - 2 * m / dt ** 2) * u[i] - (m / dt ** 2 - c / (2 * dt)) * prev
+        prev = u[i]
+        u[i + 1] = fp / mp
+    return u
+
+
+def _nm(m, c, k, f, dt, n):
+    u, v, a = np.zeros(n), np.zeros(n), np.zeros(n)
+    a[0] = f[0] / m
+    kp = k + 4 * m / dt ** 2 + 2 * c / dt
+    for i in range(1, n):
+        fp = f[i] + m * (a[i - 1] + 4 * v[i - 1] / dt + 4 * u[i - 1] / dt ** 2) + c * (v[i - 1] + 2 * u[i - 1] / dt)
+        u[i] = fp / kp
+        v[i] = -v[i - 1] + 2 / dt * (u[i] - u[i - 1])
+        a[i] = -a[i - 1] + 4 / dt ** 2 * (u[i] - u[i - 1] - v[i - 1] * dt)
+    return u
+
+
+def part4_animations():
+    D = 'class="draw"'
+    wn = 2 * PI
+
+    # A) transient and steady state
+    xi, r = 0.08, 0.6
+    w, wa = r * wn, wn * math.sqrt(1 - xi ** 2)
+    A, ph = amp(r, xi), math.atan2(2 * r * xi, 1 - r ** 2)
+    a1 = -A * math.cos(ph)
+    a2 = (a1 * xi * wn - A * w * math.sin(ph)) / wa
+    t = np.linspace(0, 8, 2400)
+    comp = np.exp(-xi * wn * t) * (a1 * np.cos(wa * t) + a2 * np.sin(wa * t))
+    part = A * np.cos(w * t - ph)
+    ax = Axes(90, 40, 820, 300, xlim=(0, 8), ylim=(-2.6, 3.8))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t) / u_est", xticks=[2, 4, 6, 8]))
+    body += step(2, curve(ax, t, part, AMBER, 3, "8 5", D) + text(ax.l + 120, ax.t + 6, "particular: frequência ω, amplitude constante", 15, AMBER, weight=700))
+    body += step(3, curve(ax, t, comp, TEAL, 3, "3 4", D) + text(ax.l + 120, ax.t + 26, "complementar: decai com e^(−ξω_n t)", 15, TEAL, weight=700))
+    body += step(4, curve(ax, t, comp + part, BLUE, 4, None, D) + text(ax.l + 120, ax.t + 46, "completa = particular + complementar", 15, BLUE, weight=700))
+    xm = ax.px(4.2, 0)[0]
+    body += step(5, f'<rect x="{ax.l}" y="{ax.t + 60}" width="{xm - ax.l:.1f}" height="{ax.h - 60}" fill="{TEAL}" fill-opacity="0.07"/>'
+                 + f'<line x1="{xm:.1f}" y1="{ax.t + 60}" x2="{xm:.1f}" y2="{ax.t + ax.h}" stroke="{MUTED}" stroke-dasharray="3 4"/>'
+                 + text((ax.l + xm) / 2, ax.t + ax.h - 8, "regime transiente", 15, TEAL, "middle", 800)
+                 + text((xm + ax.l + ax.w) / 2, ax.t + ax.h - 8, "regime permanente", 15, AMBER, "middle", 800))
+    steps = [
+        ("Força harmônica com amortecimento", "Condições iniciais nulas, ξ = 0,08 e r = 0,6."),
+        ("Solução particular", "u_p = u_est A_d cos(ωt − φ): mesma frequência da força, defasada de φ."),
+        ("Solução complementar", "A vibração livre amortecida, com as constantes que anulam u(0) e u̇(0): decai com e^(−ξω_n t)."),
+        ("Solução completa", "No início, as duas parcelas se somam; com o tempo, só a particular sobrevive."),
+        ("Transiente e permanente", "Enquanto a complementar existe: regime transiente. Depois: regime permanente, o que interessa na prática."),
+    ]
+    stepper_page(ANIM / "transiente.html", "Regime transiente e permanente", "0 0 1000 400", body, steps,
+                 "Solução particular, complementar e completa com amortecimento, com os regimes transiente e permanente", generator=GEN)
+
+    # B) damped resonance
+    xi = 0.05
+    t = np.linspace(0, 15, 5000)
+    wa = wn * math.sqrt(1 - xi ** 2)
+    u = 1 / (2 * xi) * (np.sin(wn * t) - np.exp(-xi * wn * t) * np.sin(wa * t) / math.sqrt(1 - xi ** 2))
+    env = 1 / (2 * xi) * (1 - np.exp(-xi * wn * t))
+    ax = Axes(90, 40, 820, 300, xlim=(0, 15), ylim=(-12.5, 15))
+    ytop, ybot = ax.px(0, 11.5)[1], ax.px(0, -12.5)[1]
+    clip = f'<defs><clipPath id="cr"><rect x="{ax.l}" y="{ytop:.1f}" width="{ax.w}" height="{ybot - ytop:.1f}"/></clipPath></defs>'
+    body = clip + step(1, zero_axes(ax, "t / T_n", "u k / f_o", xticks=[5, 10, 15], yticks=[-10, 10]))
+    for k, T in enumerate((1, 3, 6, 15)):
+        msk = t <= T
+        body += step(k + 2, curve(ax, t[msk], u[msk], BLUE, 2, None, D), until=k + 2 if T < 15 else None)
+    body += step(6, curve(ax, t, 0.5 * wn * t, MUTED, 2, "6 5", 'clip-path="url(#cr)"') + curve(ax, t, -0.5 * wn * t, MUTED, 2, "6 5", 'clip-path="url(#cr)"')
+                 + text(ax.l + 120, ax.t + 6, "sem amortecimento: cresce sem limite", 15, MUTED, weight=700))
+    body += step(7, curve(ax, t, env, RED, 2.6, "3 4") + curve(ax, t, -env, RED, 2.6, "3 4")
+                 + hline(ax, 10, RED) + text(ax.l + 120, ax.t + 26, "com ξ = 0,05: limitada a 1/(2ξ) = 10", 15, RED, weight=700))
+    steps = [
+        ("Força na frequência natural", "ω = ω_n, ξ = 0,05 e condições iniciais nulas: u(t) = (u_est/2ξ)(sin(ω_n t) − e^(−ξω_n t) sin(ω_a t)/√(1 − ξ²))."),
+        ("1º ciclo", "No início, o crescimento é quase o mesmo do caso sem amortecimento."),
+        ("3 ciclos", "A amplitude continua crescendo, mas cada vez mais devagar."),
+        ("6 ciclos", "A energia dissipada por ciclo se aproxima da energia fornecida pela força."),
+        ("15 ciclos", "A amplitude se estabiliza: regime permanente ressonante."),
+        ("Comparação", "Sem amortecimento, a envoltória cresceria linearmente sem limite (Parte 2)."),
+        ("O limite", "Com amortecimento, a envoltória (u_est/2ξ)(1 − e^(−ξω_n t)) tende a u_est/(2ξ): o amortecimento controla a ressonância."),
+    ]
+    stepper_page(ANIM / "ressonancia-amortecida.html", "Ressonância com amortecimento", "0 0 1000 400", body, steps,
+                 "Resposta ressonante amortecida crescendo até o patamar 1/(2ξ), comparada com o crescimento linear sem amortecimento", generator=GEN)
+
+    # C) sweep of r with damping: amplitude and phase lag
+    xi = 0.15
+    left = Axes(80, 50, 340, 290, xlim=(0, 2.5), ylim=(0, 4))
+    right = Axes(560, 50, 380, 290, xlim=(0, 3), ylim=(-4, 4))
+    rr = np.linspace(0, 2.5, 800)
+    base = (left.frame("r = ω / ω_n", "A_d", lowhigh=False) + left.ticks([0, 0.5, 1, 1.5, 2, 2.5], [0, 1, 2, 3, 4])
+            + curve(left, rr, amp(rr, xi), MUTED, 2.5) + hline(left, 1) + vline(left, 1, RED))
+    x = np.linspace(0, 3, 600)
+    base += zero_axes(right, "ω t / 2π (ciclos da força)", "", xticks=[1, 2, 3], yticks=[-4, -2, 2, 4])
+    base += curve(right, x, np.cos(2 * PI * x), INK, 2, "6 5")
+    base += text(right.l, right.t + right.h + 56, "— — força f/f_o    —— resposta u/u_est", 14, MUTED, weight=600)
+    body = step(1, base + text(left.l + 10, left.t - 14, "ξ = 0,15", 15, INK, weight=700))
+    rs = [0.3, 0.8, 1.0, 1.5, 2.5]
+    for k, rv in enumerate(rs):
+        Av, phv = float(amp(rv, xi)), math.atan2(2 * rv * xi, 1 - rv ** 2)
+        mx, my = left.px(rv, Av)
+        inner = (f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="{BLUE}" stroke="#fff" stroke-width="2"/>'
+                 + text(mx + (-12 if rv < 1 else 12), my - 12, f"r = {str(rv).replace('.', ',')}", 15, BLUE, "end" if rv < 1 else "start", 700)
+                 + curve(right, x, Av * np.cos(2 * PI * x - phv), BLUE, 3.5, None, D)
+                 + text(right.l + right.w, right.t - 18, f"A_d = {Av:.2f}   φ = {math.degrees(phv):.0f}°".replace(".", ","), 16, BLUE, "end", 800))
+        body += step(k + 2, inner, until=k + 2 if k < len(rs) - 1 else None)
+    body += step(len(rs) + 2, text(left.px(0.35, 0)[0], left.px(0, 1.4)[1], "rigidez", 14, TEAL, "middle", 800)
+                 + text(left.px(1, 0)[0] + 6, left.t + 14, "amortecimento", 14, RED, "start", 800)
+                 + text(left.px(2.1, 0)[0], left.px(0, 1.4)[1], "massa", 14, PURPLE, "middle", 800))
+    steps = [
+        ("Amplitude e atraso", "Com ξ = 0,15: à esquerda, A_d(r); à direita, a força e a resposta em regime permanente."),
+        ("r = 0,3", "Quase estático: A_d ≈ 1 e a resposta quase em fase com a força (φ ≈ 5°)."),
+        ("r = 0,8", "A amplitude cresce e o atraso aumenta."),
+        ("r = 1: ressonância", "A_d ≈ 1/(2ξ) e φ = 90°: a resposta é máxima quando a força passa por zero."),
+        ("r = 1,5", "Acima da ressonância: amplitude menor e atraso perto de 180°."),
+        ("r = 2,5", "Força rápida: A_d ≈ 0,2 e resposta praticamente em oposição à força."),
+        ("Quem controla a resposta", "r ≪ 1: a rigidez; r ≈ 1: o amortecimento; r ≫ 1: a massa."),
+    ]
+    stepper_page(ANIM / "varredura-amortecida.html", "Amplitude e fase com amortecimento", "0 0 1000 400", body, steps,
+                 "Fator de amplificação com ξ = 0,15 com marcador móvel e a resposta atrasada de φ em relação à força", generator=GEN)
+
+    # D) periodic force: response to each harmonic and their sum
+    xi, wo, wnn = 0.05, 1.0, 3.1
+    t = np.linspace(0, 4 * PI, 2000)
+    sq = np.where((t % (2 * PI)) < PI, 1.0, -1.0)
+
+    def harm(q):
+        rq = q * wo / wnn
+        Aq, pq = float(amp(rq, xi)), math.atan2(2 * rq * xi, 1 - rq ** 2)
+        return 4 / (PI * q) * Aq * np.sin(q * wo * t - pq), Aq
+
+    ax = Axes(90, 50, 820, 290, xlim=(0, 4 * PI), ylim=(-5, 9.5))
+    body = step(1, zero_axes(ax, "t / T_o", "u k / f_o", xticks=[2 * PI, 4 * PI], yticks=[-4, 4]).replace(">6.28319<", ">1<").replace(">12.5664<", ">2<")
+                + curve(ax, t, sq, MUTED, 2, "6 5") + text(ax.l + 120, ax.t + 6, "força: onda quadrada (só harmônicos ímpares)", 15, MUTED, weight=700))
+    total = sum(harm(q)[0] for q in range(1, 60, 2))
+    for k, (q, col) in enumerate([(1, AMBER), (3, RED), (5, TEAL)]):
+        uq, Aq = harm(q)
+        body += step(k + 2, curve(ax, t, uq, col, 2.4, None, D)
+                     + text(ax.l + 120, ax.t + 26 + 20 * k, f"q = {q}: r_q = {q * wo / wnn:.2f}, A_d = {Aq:.2f}".replace(".", ","), 15, col, weight=700))
+    body += step(5, curve(ax, t, total, BLUE, 3.5, None, D) + text(ax.l + 120, ax.t + 86, "resposta total (soma dos harmônicos)", 15, BLUE, weight=800))
+    steps = [
+        ("Uma força periódica", "Onda quadrada de frequência ω_o; o oscilador tem ω_n = 3,1 ω_o e ξ = 0,05."),
+        ("Harmônico q = 1", "r_1 = 0,32: resposta quase estática ao primeiro harmônico."),
+        ("Harmônico q = 3", "r_3 = 0,97: perto da ressonância! Mesmo com coeficiente menor (b_3 = b_1/3), é muito amplificado."),
+        ("Harmônico q = 5", "r_5 = 1,61: acima da ressonância, pouca resposta."),
+        ("Superposição", "A resposta total é dominada pelo 3º harmônico: oscila com frequência ≈ 3ω_o ≈ ω_n."),
+    ]
+    stepper_page(ANIM / "periodica.html", "Resposta a uma força periódica", "0 0 1000 400", body, steps,
+                 "Resposta de regime permanente a uma onda quadrada como soma das respostas a cada harmônico, com o terceiro harmônico em ressonância", generator=GEN)
+
+    # E) step load
+    t = np.linspace(0, 30, 2000)
+    ax = Axes(90, 50, 820, 290, xlim=(0, 30), ylim=(0, 2.4))
+    body = step(1, ax.frame("ω_n t", "u k / f_o", lowhigh=False) + ax.ticks([0, 10, 20, 30], [0, 1, 2]))
+    body += step(2, hline(ax, 1, INK) + text(ax.l + ax.w, ax.t - 14, "- - - estático: f_o/k", 15, INK, "end", 700))
+    for k, (xi, col, dash) in enumerate([(0.0, MUTED, "6 5"), (0.05, BLUE, None), (0.1, AMBER, None)]):
+        if xi == 0:
+            uu = 1 - np.cos(t)
+        else:
+            wa = math.sqrt(1 - xi ** 2)
+            uu = 1 - np.exp(-xi * t) * (np.cos(wa * t) + xi / math.sqrt(1 - xi ** 2) * np.sin(wa * t))
+        body += step(k + 3, curve(ax, t, uu, col, 2.8, dash, D) + text(ax.l + 120 + 170 * k, ax.t - 14, f"ξ = {str(xi).replace('.', ',')}", 16, col, weight=800))
+    steps = [
+        ("Força em degrau", "f(t) = f_o aplicada subitamente em t = 0, oscilador em repouso."),
+        ("Referência estática", "Se aplicada lentamente, a força causaria u = f_o/k."),
+        ("ξ = 0", "u = (f_o/k)(1 − cos ω_n t): oscila entre 0 e 2 f_o/k. O dobro do estático!"),
+        ("ξ = 0,05", "O primeiro pico ainda é quase o dobro; depois a oscilação decai em torno de f_o/k."),
+        ("ξ = 0,1", "Pico um pouco menor e decaimento mais rápido. O máximo ocorre logo no início, antes de o amortecimento agir."),
+    ]
+    stepper_page(ANIM / "degrau.html", "Resposta à força em degrau", "0 0 1000 400", body, steps,
+                 "Resposta normalizada à força em degrau para ξ = 0, 0,05 e 0,1 comparada ao deslocamento estático", generator=GEN)
+
+    # F) accuracy of numerical integration
+    m, k_, xi = 1.0, wn ** 2, 0.05
+    c = 2 * xi * m * wn
+    w = 0.8 * wn
+    T = 3.0
+    tt = np.linspace(0, T, 1500)
+    wa = wn * math.sqrt(1 - xi ** 2)
+    rr_ = w / wn
+    A, ph = float(amp(rr_, xi)), math.atan2(2 * rr_ * xi, 1 - rr_ ** 2)
+    ust = 1 / k_
+    a1 = -ust * A * math.cos(ph)
+    a2 = (a1 * xi * wn - ust * A * w * math.sin(ph)) / wa
+    exact = np.exp(-xi * wn * tt) * (a1 * np.cos(wa * tt) + a2 * np.sin(wa * tt)) + ust * A * np.cos(w * tt - ph)
+    ymax = np.abs(exact).max() * 1.5
+    ax = Axes(90, 50, 820, 290, xlim=(0, T), ylim=(-ymax, ymax))
+    body = step(1, zero_axes(ax, "t / T_n", "u(t)", xticks=[1, 2, 3]) + curve(ax, tt, exact, INK, 3) + text(ax.l + 120, ax.t + 6, "solução exata", 15, INK, weight=800))
+    for k, dt in enumerate((0.2, 0.02)):
+        n = int(T / dt) + 1
+        tg = np.arange(n) * dt
+        f = np.cos(w * tg)
+        ucd, unm = _cd(m, c, k_, f, dt, n), _nm(m, c, k_, f, dt, n)
+        lab = f"Δt = {str(dt).replace('.', ',')} T_n"
+        until = 3 if k == 0 else None
+        body += step(2 + 2 * k, curve(ax, tg, ucd, RED, 2.6, "7 5", D) + text(ax.l + 120, ax.t + 26, f"diferença finita central, {lab}", 15, RED, weight=700), until=until)
+        body += step(3 + 2 * k, curve(ax, tg, unm, BLUE, 2.6, "2 4", D) + text(ax.l + 120, ax.t + 46, f"Newmark, {lab}", 15, BLUE, weight=700), until=until)
+    steps = [
+        ("Solução exata", "Força harmônica com r = 0,8 e ξ = 0,05, condições iniciais nulas."),
+        ("Diferença central, Δt = 0,2 T_n", "Passo grande: erros visíveis de amplitude e de período."),
+        ("Newmark, Δt = 0,2 T_n", "Estável, mas com alongamento de período: a resposta se atrasa."),
+        ("Diferença central, Δt = 0,02 T_n", "Com Δt ≤ T_n/10, a solução numérica coincide com a exata."),
+        ("Newmark, Δt = 0,02 T_n", "Os dois métodos convergem: a precisão depende de Δt."),
+    ]
+    stepper_page(ANIM / "precisao.html", "Precisão da integração numérica", "0 0 1000 400", body, steps,
+                 "Diferença finita central e Newmark comparados com a solução exata para Δt grande e pequeno", generator=GEN)
+
+
 if __name__ == "__main__":
     model_figures()
     frame_animation()
@@ -1018,15 +1227,9 @@ if __name__ == "__main__":
     normalized_derivatives()
     part2_animations()
     part3_animations()
-    composition_damped()
-    resonance_damped()
+    part4_animations()
     amplification_damped()
-    bandwidth()
-    damping_force_loop()
     fourier_square()
     duhamel_animation()
-    step_response()
     linear_segments()
-    transmissibility()
-    numeric_compare()
     print("ok")
